@@ -59,16 +59,16 @@ export default function MenuPage() {
   return (
     <div className="container" style={{ padding: '36px 20px' }}>
       <div style={{ marginBottom: 26 }}>
-        <h1 style={{ fontSize: 40, marginBottom: 6 }}>Kitchen Menu</h1>
+        <h1 style={{ fontSize: 'clamp(28px, 4.5vw, 40px)', marginBottom: 6 }}>Our Homemade Menu</h1>
         <p style={{ margin: 0, color: 'var(--ink-secondary)' }}>
-          Freshly updated dishes and live availability straight from our central culinary catalog.
+          Freshly prepared traditional dishes from Shoba&apos;s Home Food, updated live from our kitchen.
         </p>
       </div>
 
       {/* Filters Toolbar */}
       <div className="card card-padded" style={{ marginBottom: 24 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <div style={{ position: 'relative', flex: '1 1 280px', maxWidth: 420 }}>
+          <div style={{ position: 'relative', flex: '1 1 220px', maxWidth: 420, minWidth: 0 }}>
             <Search size={17} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-muted)' }} />
             <input
               type="search"

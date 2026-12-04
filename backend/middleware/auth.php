@@ -13,6 +13,15 @@ require_once __DIR__ . '/../helpers/security.php';
 function extract_bearer_or_cookie_token(): array
 {
     $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
+    if ($authHeader === '' && function_exists('apache_request_headers')) {
+        $reqHeaders = apache_request_headers();
+        foreach ($reqHeaders as $k => $v) {
+            if (strcasecmp((string) $k, 'Authorization') === 0) {
+                $authHeader = (string) $v;
+                break;
+            }
+        }
+    }
     if (preg_match('/^\s*Bearer\s+(.+)\s*$/i', $authHeader, $matches)) {
         return ['token' => trim($matches[1]), 'source' => 'bearer'];
     }
@@ -47,14 +56,17 @@ function authenticate_request(?PDO $pdo = null, bool $required = true): ?array
     $db = $pdo ?? Database::getConnection();
 
     $stmt = $db->prepare(
-        'SELECT u.id, u.name, u.email, u.phone, u.role, u.status,
+        "SELECT u.id, u.name, u.email, u.phone,
+                LOWER(TRIM(COALESCE(NULLIF(r.slug, ''), u.role))) AS role,
+                u.status,
                 at.id AS auth_token_row_id, at.token_id, at.csrf_token, at.expires_at, at.revoked_at,
                 rp.id AS restaurant_id, rp.kitchen_name
          FROM auth_tokens at
          INNER JOIN users u ON u.id = at.user_id
+         LEFT JOIN roles r ON r.id = u.role_id
          LEFT JOIN restaurant_profiles rp ON rp.user_id = u.id
          WHERE at.token_id = :jti AND at.user_id = :uid
-         LIMIT 1'
+         LIMIT 1"
     );
     $stmt->execute([
         ':jti' => (string) $payload['jti'],
@@ -98,5 +110,6 @@ function authenticate_request(?PDO $pdo = null, bool $required = true): ?array
         'kitchen_name' => $row['kitchen_name'],
         'jti' => $row['token_id'],
         'csrf_token' => $row['csrf_token'],
+        'token' => $token,
     ];
 }

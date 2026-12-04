@@ -67,7 +67,12 @@ export default function RestaurantOrdersPage() {
 
   useEffect(() => {
     const timer = window.setInterval(() => loadOrders(true), 10000)
-    return () => window.clearInterval(timer)
+    const onNewOrders = () => loadOrders(true)
+    window.addEventListener('restaurant:new-orders', onNewOrders)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('restaurant:new-orders', onNewOrders)
+    }
   }, [loadOrders])
 
   const openInvoice = async (orderId) => {
@@ -86,7 +91,7 @@ export default function RestaurantOrdersPage() {
     <div>
       <div className="card card-padded" style={{ marginBottom: 20 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <div style={{ position: 'relative', flex: '1 1 260px', maxWidth: 380 }}>
+          <div style={{ position: 'relative', flex: '1 1 220px', maxWidth: 380, minWidth: 0 }}>
             <Search size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-muted)' }} />
             <input
               type="search"

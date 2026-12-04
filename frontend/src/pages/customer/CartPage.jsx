@@ -47,8 +47,8 @@ export default function CartPage() {
           }
         />
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 24, alignItems: 'start' }}>
-          <div className="card card-padded" style={{ gridColumn: 'span 1' }}>
+        <div className="grid-auto-2" style={{ gap: 24 }}>
+          <div className="card card-padded">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {cart.items.map((item) => (
                 <div
@@ -63,13 +63,13 @@ export default function CartPage() {
                     borderBottom: '1px solid #f0e8dc',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 14, flex: '1 1 240px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: '1 1 200px', minWidth: 0 }}>
                     <img
                       src={item.image_path || '/uploads/menu/chicken-biryani.svg'}
                       alt={item.name}
-                      style={{ width: 72, height: 54, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--border-warm)' }}
+                      style={{ width: 64, height: 48, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--border-warm)', flexShrink: 0 }}
                     />
-                    <div>
+                    <div style={{ minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <DietaryMark type={item.dietary_type} />
                         <strong style={{ fontSize: 16 }}>{item.name}</strong>
@@ -83,7 +83,7 @@ export default function CartPage() {
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, border: '1px solid var(--border-strong)', borderRadius: 8, padding: '2px 6px' }}>
                       <button
                         type="button"
@@ -106,7 +106,7 @@ export default function CartPage() {
                       </button>
                     </div>
 
-                    <div style={{ minWidth: 85, textAlign: 'right', fontWeight: 700 }}>
+                    <div style={{ minWidth: 68, textAlign: 'right', fontWeight: 700 }}>
                       {formatCurrency(item.line_subtotal)}
                     </div>
 
@@ -129,8 +129,8 @@ export default function CartPage() {
           <div className="card card-padded">
             <h2 style={{ fontSize: 26, marginBottom: 14 }}>Order Summary</h2>
 
-            <div style={{ display: 'flex', gap: 8, marginBottom: 18 }}>
-              <div style={{ position: 'relative', flex: 1 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
+              <div style={{ position: 'relative', flex: '1 1 180px', minWidth: 0 }}>
                 <Tag size={15} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-muted)' }} />
                 <input
                   type="text"

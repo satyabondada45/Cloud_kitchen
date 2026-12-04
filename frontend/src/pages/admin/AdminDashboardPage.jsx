@@ -49,9 +49,9 @@ export default function AdminDashboardPage() {
         ))}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 22 }}>
+      <div className="grid-auto-2" style={{ gap: 22 }}>
         <div className="card card-padded">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 14 }}>
             <h2 style={{ fontSize: 24, margin: 0 }}>Recent Orders</h2>
             <Link to="/admin/orders" className="btn btn-secondary btn-sm">Monitor All</Link>
           </div>
@@ -82,7 +82,7 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="card card-padded">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 14 }}>
             <h2 style={{ fontSize: 24, margin: 0 }}>Audit Log Activity</h2>
             <Link to="/admin/revenue" className="btn btn-secondary btn-sm">Revenue Analytics</Link>
           </div>
@@ -91,14 +91,14 @@ export default function AdminDashboardPage() {
               <p style={{ color: 'var(--ink-muted)', fontSize: 13.5 }}>No audit actions recorded yet.</p>
             ) : (
               data.recent_audits.map((a) => (
-                <div key={a.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, paddingBottom: 8, borderBottom: '1px solid #f0e8dc', fontSize: 13 }}>
-                  <div>
+                <div key={a.id} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 6, paddingBottom: 8, borderBottom: '1px solid #f0e8dc', fontSize: 13 }}>
+                  <div style={{ minWidth: 0 }}>
                     <strong>{a.action}</strong> ({a.entity_type} #{a.entity_id || '—'})
                     <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
                       {a.actor_name || 'System'} · {a.user_role}
                     </div>
                   </div>
-                  <span style={{ color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>
+                  <span style={{ color: 'var(--ink-muted)' }}>
                     {formatDateTimeDisplay(a.created_at)}
                   </span>
                 </div>

@@ -12,4 +12,4 @@ json_success([
     'php_version' => PHP_VERSION,
     'app_env' => env_val('APP_ENV', 'development'),
     'timestamp' => date('c'),
-], 'Cloud Kitchen API is running');
+], "Shoba's Home Food API is running");

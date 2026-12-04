@@ -83,7 +83,7 @@ export default function AdminOrdersPage() {
     <div>
       <div className="card card-padded" style={{ marginBottom: 20 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 14 }}>
-          <div style={{ position: 'relative', flex: '1 1 240px', maxWidth: 340 }}>
+          <div style={{ position: 'relative', flex: '1 1 220px', maxWidth: 340, minWidth: 0 }}>
             <Search size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-muted)' }} />
             <input
               type="search"
@@ -94,8 +94,8 @@ export default function AdminOrdersPage() {
               onChange={(e) => { setSearch(e.target.value); setPage(1) }}
             />
           </div>
-          <input type="date" className="input" style={{ width: 160 }} value={from} onChange={(e) => { setFrom(e.target.value); setPage(1) }} />
-          <input type="date" className="input" style={{ width: 160 }} value={to} onChange={(e) => { setTo(e.target.value); setPage(1) }} />
+          <input type="date" className="input" style={{ flex: '1 1 140px', maxWidth: 180 }} value={from} onChange={(e) => { setFrom(e.target.value); setPage(1) }} />
+          <input type="date" className="input" style={{ flex: '1 1 140px', maxWidth: 180 }} value={to} onChange={(e) => { setTo(e.target.value); setPage(1) }} />
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -179,12 +179,12 @@ export default function AdminOrdersPage() {
         {inspectOrder && (
           <div>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
-              <div>
+              <div className="break-anywhere" style={{ minWidth: 0 }}>
                 <div><strong>Customer:</strong> {inspectOrder.customer_name} ({inspectOrder.customer_phone})</div>
                 <div><strong>Restaurant:</strong> {inspectOrder.kitchen_name}</div>
                 <div style={{ fontSize: 13, color: 'var(--ink-secondary)' }}><strong>Address:</strong> {inspectOrder.delivery_address}</div>
               </div>
-              <div style={{ textAlign: 'right' }}>
+              <div>
                 <StatusBadge status={inspectOrder.status} />
                 <div style={{ fontSize: 22, fontWeight: 700, marginTop: 6 }}>{formatCurrency(inspectOrder.grand_total)}</div>
               </div>

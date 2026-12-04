@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Lock } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../hooks/useToast'
+import { getDefaultRouteForRole, isPathAllowedForRole, normalizeRole } from '../utils/roles'
 import Button from '../components/Button'
 
 export default function LoginPage() {
-  const { login } = useAuth()
+  const { user, loading, isAuthenticated, login } = useAuth()
   const { showToast } = useToast()
   const navigate = useNavigate()
   const location = useLocation()
@@ -16,36 +17,30 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
+  if (!loading && isAuthenticated && user) {
+    return <Navigate to={getDefaultRouteForRole(user.role)} replace />
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
     setSubmitting(true)
     try {
       const loggedInUser = await login(email, password)
+      const role = normalizeRole(loggedInUser.role)
       showToast(`Welcome back, ${loggedInUser.name}`, 'success')
 
       const requestedPath = location.state?.from
-      if (requestedPath && !['/login', '/register'].includes(requestedPath)) {
+      if (isPathAllowedForRole(requestedPath, role)) {
         navigate(requestedPath, { replace: true })
         return
       }
-      if (loggedInUser.role === 'admin') {
-        navigate('/admin/dashboard', { replace: true })
-      } else if (loggedInUser.role === 'restaurant') {
-        navigate('/restaurant/dashboard', { replace: true })
-      } else {
-        navigate('/menu', { replace: true })
-      }
+      navigate(getDefaultRouteForRole(role), { replace: true })
     } catch (err) {
       setError(err.message || 'Login failed. Please check your credentials.')
     } finally {
       setSubmitting(false)
     }
-  }
-
-  const fillDemo = (demoEmail, demoPass) => {
-    setEmail(demoEmail)
-    setPassword(demoPass)
   }
 
   return (
@@ -66,9 +61,9 @@ export default function LoginPage() {
           >
             <Lock size={22} />
           </div>
-          <h1 style={{ fontSize: 34, marginBottom: 4 }}>Welcome Back</h1>
+          <h1 style={{ fontSize: 'clamp(26px, 5vw, 34px)', marginBottom: 4 }}>Welcome to Shoba&apos;s Home Food</h1>
           <p style={{ margin: 0, color: 'var(--ink-secondary)', fontSize: 14 }}>
-            Sign in to your Customer, Kitchen, or Admin account.
+            Sign in to your Customer, Restaurant, or Admin account.
           </p>
         </div>
 
@@ -115,24 +110,6 @@ export default function LoginPage() {
           <Link to="/register" style={{ color: 'var(--brand-primary)', fontWeight: 600 }}>
             Create an account
           </Link>
-        </div>
-
-        {/* Seeded Development Access Helpers */}
-        <div style={{ marginTop: 24, paddingTop: 16, borderTop: '1px solid var(--border-warm)' }}>
-          <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ink-muted)', marginBottom: 10 }}>
-            Seeded Role Accounts (Quick Fill)
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            <Button size="sm" variant="secondary" onClick={() => fillDemo('admin@cloudkitchen.local', 'Admin@12345')}>
-              Admin
-            </Button>
-            <Button size="sm" variant="secondary" onClick={() => fillDemo('restaurant@cloudkitchen.local', 'Restaurant@12345')}>
-              Restaurant Kitchen
-            </Button>
-            <Button size="sm" variant="secondary" onClick={() => fillDemo('customer@cloudkitchen.local', 'Customer@12345')}>
-              Customer
-            </Button>
-          </div>
         </div>
       </div>
     </div>

@@ -1,15 +1,18 @@
 import { useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { ChefHat, Flame, LogOut, Menu as MenuIcon, ShoppingBag, User, X } from 'lucide-react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { ChefHat, LogOut, Menu as MenuIcon, ShoppingBag, User, X } from 'lucide-react'
+import { BRAND } from '../config/brand'
 import { useAuth } from '../hooks/useAuth'
 import { useCart } from '../hooks/useCart'
+import BrandLogo from './BrandLogo'
 import Button from './Button'
 
 export default function Header({ onOpenCart }) {
-  const { user, isAuthenticated, isAdmin, isRestaurant, isCustomer, logout } = useAuth()
+  const { isAuthenticated, isAdmin, isRestaurant, isCustomer, logout } = useAuth()
   const { cart, setAuthPromptOpen } = useCart()
   const [mobileOpen, setMobileOpen] = useState(false)
   const navigate = useNavigate()
+  const location = useLocation()
 
   const dashboardPath = isAdmin
     ? '/admin/dashboard'
@@ -18,47 +21,90 @@ export default function Header({ onOpenCart }) {
       : '/customer/dashboard'
 
   const handleLogout = async () => {
-    await logout()
     setMobileOpen(false)
-    navigate('/')
+    navigate('/', { replace: true })
+    await logout()
+  }
+
+  const handleAboutClick = (e) => {
+    e.preventDefault()
+    setMobileOpen(false)
+    if (location.pathname === '/') {
+      document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })
+    } else {
+      navigate('/#about')
+    }
+  }
+
+  const handleContactClick = (e) => {
+    e.preventDefault()
+    setMobileOpen(false)
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
   }
 
   return (
     <header className="site-header">
       <div className="container site-header-inner">
         <Link to="/" className="brand-mark" onClick={() => setMobileOpen(false)}>
-          <div className="brand-emblem">
-            <Flame size={21} strokeWidth={2} />
-          </div>
-          <div>
-            <div className="brand-text-main">Saffron &amp; Hearth</div>
-            <div className="brand-text-sub">Cloud Kitchen</div>
+          <BrandLogo size={38} />
+          <div className="brand-mark-text">
+            <div className="brand-text-main">{BRAND.name}</div>
+            <div className="brand-text-sub">Homemade Tradition</div>
           </div>
         </Link>
 
-        <nav className={`nav-links ${mobileOpen ? 'open' : ''}`}>
+        <nav className={`nav-links ${mobileOpen ? 'open' : ''}`} aria-label="Main navigation">
           <NavLink to="/" end className="nav-link" onClick={() => setMobileOpen(false)}>
             Home
           </NavLink>
           <NavLink to="/menu" className="nav-link" onClick={() => setMobileOpen(false)}>
-            Explore Menu
+            Our Menu
           </NavLink>
+          <a href="/#about" className="nav-link" onClick={handleAboutClick}>
+            About Us
+          </a>
+          <a href="#contact" className="nav-link" onClick={handleContactClick}>
+            Contact
+          </a>
           {isCustomer && (
-            <>
-              <NavLink to="/orders" className="nav-link" onClick={() => setMobileOpen(false)}>
-                My Orders
-              </NavLink>
-              <NavLink to="/profile" className="nav-link" onClick={() => setMobileOpen(false)}>
-                Profile
-              </NavLink>
-            </>
+            <NavLink to="/orders" className="nav-link" onClick={() => setMobileOpen(false)}>
+              My Orders
+            </NavLink>
           )}
           {(isAdmin || isRestaurant) && (
             <NavLink to={dashboardPath} className="nav-link" onClick={() => setMobileOpen(false)}>
-              <ChefHat size={14} style={{ display: 'inline', marginRight: 4 }} />
-              {isAdmin ? 'Admin Console' : 'Kitchen Portal'}
+              <ChefHat size={14} />
+              <span>{isAdmin ? 'Admin Dashboard' : 'Restaurant Panel'}</span>
             </NavLink>
           )}
+
+          <div className="mobile-only-nav">
+            {isAuthenticated ? (
+              <>
+                {isCustomer && (
+                  <Link
+                    to="/customer/dashboard"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    <User size={15} /> My Account
+                  </Link>
+                )}
+                <Button variant="ghost" size="sm" onClick={handleLogout} style={{ justifyContent: 'flex-start', color: 'var(--crimson)' }}>
+                  <LogOut size={15} /> Logout
+                </Button>
+              </>
+            ) : (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <Link to="/login" className="btn btn-secondary btn-sm" style={{ flex: 1 }} onClick={() => setMobileOpen(false)}>
+                  Login
+                </Link>
+                <Link to="/register" className="btn btn-primary btn-sm" style={{ flex: 1 }} onClick={() => setMobileOpen(false)}>
+                  Register
+                </Link>
+              </div>
+            )}
+          </div>
         </nav>
 
         <div className="nav-actions">
@@ -67,6 +113,7 @@ export default function Header({ onOpenCart }) {
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={() => {
+                setMobileOpen(false)
                 if (!isCustomer) {
                   setAuthPromptOpen(true)
                   return
@@ -93,30 +140,34 @@ export default function Header({ onOpenCart }) {
             </button>
           )}
 
-          {isAuthenticated ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Link to={dashboardPath} className="btn btn-ghost btn-sm" title="Dashboard">
-                <User size={15} />
-                <span style={{ maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {user.name.split(' ')[0]}
-                </span>
-              </Link>
-              <Button variant="ghost" size="sm" onClick={handleLogout} title="Logout">
-                <LogOut size={15} />
-              </Button>
-            </div>
-          ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Link to="/login" className="btn btn-ghost btn-sm">Login</Link>
-              <Link to="/register" className="btn btn-primary btn-sm">Register</Link>
-            </div>
-          )}
+          <div className="desktop-only-auth">
+            {isAuthenticated ? (
+              <>
+                {isCustomer && (
+                  <Link to="/customer/dashboard" className="btn btn-ghost btn-sm" title="My Account">
+                    <User size={15} />
+                    <span>My Account</span>
+                  </Link>
+                )}
+                <Button variant="ghost" size="sm" onClick={handleLogout} title="Logout" aria-label="Logout">
+                  <LogOut size={15} />
+                  <span>Logout</span>
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="btn btn-ghost btn-sm">Login</Link>
+                <Link to="/register" className="btn btn-primary btn-sm">Register</Link>
+              </>
+            )}
+          </div>
 
           <button
             type="button"
             className="btn btn-ghost btn-sm mobile-menu-toggle"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation"
+            aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X size={19} /> : <MenuIcon size={19} />}
           </button>

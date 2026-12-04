@@ -1,5 +1,7 @@
 import { Download, Printer } from 'lucide-react'
+import { BRAND } from '../config/brand'
 import { buildApiUrl, formatCurrency, formatDateTimeDisplay } from '../services/api'
+import BrandLogo from './BrandLogo'
 import Button from './Button'
 import Modal from './Modal'
 import StatusBadge from './StatusBadge'
@@ -16,20 +18,37 @@ export default function InvoiceModal({ open, onClose, invoice, order }) {
   return (
     <Modal open={open} onClose={onClose} title={`Invoice ${invoice.invoice_number}`} large>
       <div style={{ padding: '4px 4px 10px' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 16, paddingBottom: 18, borderBottom: '2px solid var(--brand-primary)' }}>
-          <div>
-            <h2 style={{ fontSize: 26, margin: '0 0 4px', color: 'var(--brand-primary)' }}>
-              {invoice.kitchen_name}
-            </h2>
-            <div style={{ fontSize: 13, color: 'var(--ink-secondary)', maxWidth: 360 }}>
-              <div>{invoice.kitchen_address}</div>
-              <div>Contact: {invoice.kitchen_contact}</div>
-              {invoice.kitchen_gst && <div>GSTIN: {invoice.kitchen_gst}</div>}
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            gap: 16,
+            paddingBottom: 18,
+            borderBottom: '2px solid var(--brand-primary)',
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'flex-start', minWidth: 0 }}>
+            <BrandLogo size={48} />
+            <div style={{ minWidth: 0 }}>
+              <h2 style={{ fontSize: 'clamp(20px, 4vw, 26px)', margin: '0 0 2px', color: 'var(--brand-primary)', letterSpacing: '0.03em' }}>
+                {BRAND.upperName}
+              </h2>
+              <div style={{ fontSize: 13, fontStyle: 'italic', color: 'var(--brand-terracotta)', marginBottom: 6 }}>
+                {BRAND.tagline}
+              </div>
+              <div className="break-anywhere" style={{ fontSize: 12.5, color: 'var(--ink-secondary)', maxWidth: 360 }}>
+                <div>{invoice.kitchen_address || BRAND.addressLine}</div>
+                <div>Contact: {invoice.kitchen_contact || BRAND.phone}</div>
+                {invoice.kitchen_gst && <div>GSTIN: {invoice.kitchen_gst}</div>}
+              </div>
             </div>
           </div>
 
-          <div style={{ textAlign: 'right', fontSize: 13 }}>
-            <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 4 }}>TAX INVOICE</div>
+          <div className="break-anywhere" style={{ fontSize: 13, minWidth: 0 }}>
+            <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 4, color: 'var(--brand-primary)' }}>
+              TAX INVOICE
+            </div>
             <div><strong>Invoice #:</strong> {invoice.invoice_number}</div>
             <div><strong>Order #:</strong> {order.order_number}</div>
             <div><strong>Order Date:</strong> {order.order_date} {order.order_time}</div>
@@ -37,8 +56,8 @@ export default function InvoiceModal({ open, onClose, invoice, order }) {
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, margin: '18px 0' }}>
-          <div style={{ background: 'var(--bg-cream)', padding: 14, borderRadius: 'var(--radius-sm)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 16, margin: '18px 0' }}>
+          <div className="break-anywhere" style={{ background: 'var(--bg-cream)', padding: 14, borderRadius: 'var(--radius-sm)', minWidth: 0 }}>
             <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', color: 'var(--ink-muted)', marginBottom: 6 }}>
               Customer Details
             </div>
@@ -96,7 +115,7 @@ export default function InvoiceModal({ open, onClose, invoice, order }) {
             <span>{formatCurrency(invoice.tax_amount)}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
-            <span>Delivery Fee</span>
+            <span>Delivery Charges</span>
             <span>{formatCurrency(invoice.delivery_fee)}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
@@ -120,7 +139,7 @@ export default function InvoiceModal({ open, onClose, invoice, order }) {
           </div>
         </div>
 
-        <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 22, paddingTop: 14, borderTop: '1px solid var(--border-warm)' }}>
+        <div className="no-print" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 10, marginTop: 22, paddingTop: 14, borderTop: '1px solid var(--border-warm)' }}>
           <Button variant="secondary" onClick={handlePrint}>
             <Printer size={15} /> Print Invoice
           </Button>

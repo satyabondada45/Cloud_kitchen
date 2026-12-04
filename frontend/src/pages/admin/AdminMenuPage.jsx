@@ -269,7 +269,7 @@ export default function AdminMenuPage({ initialMode = null }) {
   return (
     <div>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 20 }}>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           <Button variant={tab === 'items' ? 'primary' : 'secondary'} onClick={() => setTab('items')}>
             Menu Items ({items.length})
           </Button>
@@ -426,7 +426,7 @@ export default function AdminMenuPage({ initialMode = null }) {
             </div>
           )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="form-grid-2">
             <div className="field-group">
               <label className="field-label" htmlFor="dish-name">Dish Name *</label>
               <input
@@ -489,7 +489,7 @@ export default function AdminMenuPage({ initialMode = null }) {
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+          <div className="form-grid-3">
             <div className="field-group">
               <label className="field-label" htmlFor="dish-price">Price (₹) *</label>
               <input
@@ -556,7 +556,7 @@ export default function AdminMenuPage({ initialMode = null }) {
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 20, margin: '10px 0 18px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, margin: '10px 0 18px' }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
               <input type="checkbox" checked={itemForm.is_available} onChange={(e) => setItemForm((p) => ({ ...p, is_available: e.target.checked }))} />
               Available for ordering
@@ -567,7 +567,7 @@ export default function AdminMenuPage({ initialMode = null }) {
             </label>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 10 }}>
             <Button variant="secondary" onClick={() => setItemModalOpen(false)}>Cancel</Button>
             <Button
               type="submit"
@@ -592,19 +592,19 @@ export default function AdminMenuPage({ initialMode = null }) {
             <label className="field-label">Description</label>
             <textarea rows={2} className="textarea" value={catForm.description} onChange={(e) => setCatForm((p) => ({ ...p, description: e.target.value }))} />
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="form-grid-2">
             <div className="field-group">
               <label className="field-label">Display Order</label>
               <input type="number" className="input" value={catForm.display_order} onChange={(e) => setCatForm((p) => ({ ...p, display_order: Number(e.target.value) }))} />
             </div>
             <div className="field-group" style={{ justifyContent: 'center' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 18 }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
                 <input type="checkbox" checked={catForm.is_active} onChange={(e) => setCatForm((p) => ({ ...p, is_active: e.target.checked }))} />
                 Active Category
               </label>
             </div>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 10 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 10, marginTop: 10 }}>
             <Button variant="secondary" onClick={() => setCatModalOpen(false)}>Cancel</Button>
             <Button type="submit" variant="primary" loading={savingCat}>Save Category</Button>
           </div>

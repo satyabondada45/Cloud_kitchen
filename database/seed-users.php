@@ -132,8 +132,8 @@ try {
         );
         $restInsert->execute([
             $restUserId,
-            'Saffron & Hearth - Central Kitchen',
-            'Slow-Cooked Heritage & Artisanal Classics',
+            'Shoba\'s Home Food - Central Kitchen',
+            'Homemade with Love, Served with Tradition.',
             '42 Residency Road, Shanthala Nagar',
             'Ashok Nagar',
             'Bengaluru',

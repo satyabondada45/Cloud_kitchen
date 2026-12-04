@@ -1,15 +1,12 @@
 import { Link } from 'react-router-dom'
 import { ShieldAlert } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
+import { getDefaultRouteForRole } from '../utils/roles'
 
 export default function UnauthorizedPage() {
   const { user } = useAuth()
 
-  const homeByRole = user?.role === 'admin'
-    ? '/admin/dashboard'
-    : user?.role === 'restaurant'
-      ? '/restaurant/dashboard'
-      : '/'
+  const homeByRole = getDefaultRouteForRole(user?.role)
 
   return (
     <div className="container" style={{ padding: '72px 20px', textAlign: 'center', maxWidth: 560 }}>
@@ -28,11 +25,11 @@ export default function UnauthorizedPage() {
         >
           <ShieldAlert size={30} />
         </div>
-        <h1 style={{ fontSize: 38, marginBottom: 8 }}>403 Unauthorized</h1>
+        <h1 style={{ fontSize: 'clamp(28px, 5vw, 38px)', marginBottom: 8 }}>403 Unauthorized</h1>
         <p style={{ color: 'var(--ink-secondary)', marginBottom: 24 }}>
-          You do not have permission to access this area with your current role ({user?.role || 'guest'}).
+          You do not have permission to access this Shoba&apos;s Home Food section with your current role ({user?.role || 'guest'}).
         </p>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 12 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12 }}>
           <Link to={homeByRole} className="btn btn-primary">
             Return to Your Workspace
           </Link>

@@ -76,7 +76,7 @@ export default function RestaurantOrderDetailPage() {
         <Link to="/restaurant/orders" className="btn btn-secondary btn-sm">
           <ArrowLeft size={15} /> Back to Orders
         </Link>
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
           {order.payment_status === 'pending' && order.status !== 'cancelled' && (
             <Button variant="secondary" size="sm" loading={busy} onClick={() => sendAction({ action: 'mark_paid' })}>
               <CheckCircle2 size={15} /> Confirm Payment Paid
@@ -177,10 +177,10 @@ export default function RestaurantOrderDetailPage() {
             )}
 
             {['order_placed', 'order_received', 'accepted', 'started_preparing'].includes(order.status) && (
-              <div style={{ display: 'flex', gap: 8, marginLeft: 'auto', alignItems: 'center' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginLeft: 'auto', alignItems: 'center', maxWidth: '100%' }}>
                 <input
                   className="input"
-                  style={{ width: 200 }}
+                  style={{ flex: '1 1 170px', maxWidth: 220 }}
                   placeholder="Cancellation reason..."
                   value={cancelReason}
                   onChange={(e) => setCancelReason(e.target.value)}
@@ -199,7 +199,7 @@ export default function RestaurantOrderDetailPage() {
         )}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 20 }}>
+      <div className="grid-auto-2" style={{ gap: 20 }}>
         <div className="card card-padded">
           <h3 style={{ fontSize: 22, marginBottom: 12 }}>Order Items</h3>
           {(order.items || []).map((item) => (
@@ -220,14 +220,14 @@ export default function RestaurantOrderDetailPage() {
 
         <div className="card card-padded">
           <h3 style={{ fontSize: 22, marginBottom: 12 }}>Delivery &amp; Audit Timestamps</h3>
-          <p style={{ fontSize: 13.5, background: 'var(--bg-cream)', padding: 10, borderRadius: 8 }}>
+          <p className="break-anywhere" style={{ fontSize: 13.5, background: 'var(--bg-cream)', padding: 10, borderRadius: 8 }}>
             <strong>Delivery Address:</strong><br />{order.delivery_address}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
             {(order.status_history || []).map((h) => (
-              <div key={h.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, borderBottom: '1px solid #f2ebe1', paddingBottom: 6 }}>
+              <div key={h.id} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 6, borderBottom: '1px solid #f2ebe1', paddingBottom: 6 }}>
                 <span><strong>{h.new_status.replaceAll('_', ' ')}</strong> — {h.note}</span>
-                <span style={{ color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>{formatDateTimeDisplay(h.created_at)}</span>
+                <span style={{ color: 'var(--ink-muted)' }}>{formatDateTimeDisplay(h.created_at)}</span>
               </div>
             ))}
           </div>

@@ -59,10 +59,15 @@ export default function RestaurantDashboardPage() {
     return () => { active = false }
   }, [showToast])
 
-  // Lightweight polling every 8 seconds for new kitchen orders
+  // Lightweight polling every 8 seconds + instant sync when real-time notification detects a new order
   useEffect(() => {
     const timer = window.setInterval(() => loadData(true), 8000)
-    return () => window.clearInterval(timer)
+    const onNewOrders = () => loadData(true)
+    window.addEventListener('restaurant:new-orders', onNewOrders)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('restaurant:new-orders', onNewOrders)
+    }
   }, [loadData])
 
   const handleToggleAvailability = async () => {
@@ -128,14 +133,14 @@ export default function RestaurantDashboardPage() {
     <div>
       {/* Kitchen Header Control Bar */}
       <div className="card card-padded" style={{ marginBottom: 22, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <h2 style={{ margin: 0, fontSize: 26 }}>{restaurant.kitchen_name}</h2>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+            <h2 style={{ margin: 0, fontSize: 'clamp(21px, 3.5vw, 26px)' }}>{restaurant.kitchen_name}</h2>
             <span className={`badge ${restaurant.is_accepting_orders ? 'badge-sage' : 'badge-crimson'}`}>
               {restaurant.is_accepting_orders ? 'Accepting Orders' : 'Paused'}
             </span>
           </div>
-          <div style={{ fontSize: 13.5, color: 'var(--ink-secondary)', marginTop: 4 }}>
+          <div className="break-anywhere" style={{ fontSize: 13.5, color: 'var(--ink-secondary)', marginTop: 4 }}>
             {restaurant.address} · {restaurant.contact_phone}
           </div>
         </div>
@@ -169,8 +174,8 @@ export default function RestaurantDashboardPage() {
       </div>
 
       {/* Active Kitchen Queue */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-        <h2 style={{ fontSize: 28, margin: 0 }}>Active Kitchen Queue</h2>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 14 }}>
+        <h2 style={{ fontSize: 'clamp(22px, 3.8vw, 28px)', margin: 0 }}>Active Kitchen Queue</h2>
         <Link to="/restaurant/orders" className="btn btn-secondary btn-sm">View All Orders</Link>
       </div>
 
@@ -180,7 +185,7 @@ export default function RestaurantDashboardPage() {
           description="Incoming customer orders will appear here automatically every few seconds."
         />
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 18, marginBottom: 32 }}>
+        <div className="grid-tickets" style={{ marginBottom: 32 }}>
           {liveOrders.map((order) => {
             const prepVal = prepInputs[order.id] ?? (order.estimated_prep_minutes || 25)
             const isBusy = busyOrderId === order.id
@@ -305,7 +310,7 @@ export default function RestaurantDashboardPage() {
                     </Button>
                   )}
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 4 }}>
                     <Link to={`/restaurant/orders/${order.id}`} style={{ fontSize: 13, fontWeight: 600, color: 'var(--brand-primary)' }}>
                       Inspect Ticket →
                     </Link>
@@ -322,7 +327,7 @@ export default function RestaurantDashboardPage() {
 
       {/* Read-only Centralized Menu Reference (Always reflects Admin's latest DB values) */}
       <div className="card card-padded">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginBottom: 12 }}>
           <UtensilsCrossed size={19} color="var(--brand-primary)" />
           <h3 style={{ margin: 0, fontSize: 22 }}>Centralized Menu Snapshot (Admin-Controlled)</h3>
         </div>

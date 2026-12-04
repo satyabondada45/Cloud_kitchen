@@ -70,9 +70,9 @@ export default function RegisterPage() {
           >
             <UserPlus size={22} />
           </div>
-          <h1 style={{ fontSize: 34, marginBottom: 4 }}>Customer Registration</h1>
+          <h1 style={{ fontSize: 'clamp(26px, 5vw, 34px)', marginBottom: 4 }}>Join Shoba&apos;s Home Food</h1>
           <p style={{ margin: 0, color: 'var(--ink-secondary)', fontSize: 14 }}>
-            Create your account to order freshly prepared dishes and track live kitchen updates.
+            Create your customer account to order homemade meals and track live preparation.
           </p>
         </div>
 
@@ -131,7 +131,7 @@ export default function RegisterPage() {
             {fieldErrors.phone && <span className="field-error">{fieldErrors.phone}</span>}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="form-grid-2">
             <div className="field-group">
               <label className="field-label" htmlFor="reg-pass">Password</label>
               <input

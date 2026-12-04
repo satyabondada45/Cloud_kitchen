@@ -73,11 +73,11 @@ export default function AdminUsersPage() {
               <tr key={u.id}>
                 <td><strong>{u.name}</strong></td>
                 <td><span className="badge badge-neutral" style={{ textTransform: 'capitalize' }}>{u.role}</span></td>
-                <td style={{ fontSize: 13 }}>
+                <td className="break-anywhere" style={{ fontSize: 13 }}>
                   <div>{u.email}</div>
                   <div style={{ color: 'var(--ink-muted)' }}>{u.phone}</div>
                 </td>
-                <td style={{ fontSize: 13 }}>
+                <td className="break-anywhere" style={{ fontSize: 13 }}>
                   {u.kitchen_name ? <div>{u.kitchen_name}</div> : null}
                   <span>{u.orders_count} orders</span>
                 </td>

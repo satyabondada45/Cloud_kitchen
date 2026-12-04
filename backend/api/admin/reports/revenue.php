@@ -132,7 +132,6 @@ $catPerfStmt = $pdo->prepare(
      LEFT JOIN orders o ON o.id = oi.order_id AND o.order_date BETWEEN :from_d AND :to_d AND o.status != 'cancelled'
      WHERE c.is_active = 1
      GROUP BY c.id, c.name
-     HAVING units_sold > 0 OR c.is_active = 1
      ORDER BY revenue DESC, units_sold DESC"
 );
 $catPerfStmt->execute([':from_d' => $from, ':to_d' => $to]);

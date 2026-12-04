@@ -17,12 +17,15 @@ if (!is_valid_email($email) || $password === '') {
 
 $pdo = Database::getConnection();
 $stmt = $pdo->prepare(
-    'SELECT u.id, u.name, u.email, u.phone, u.password_hash, u.role, u.status,
+    "SELECT u.id, u.name, u.email, u.phone, u.password_hash,
+            LOWER(TRIM(COALESCE(NULLIF(r.slug, ''), u.role))) AS role,
+            u.status,
             rp.id AS restaurant_id, rp.kitchen_name
      FROM users u
+     LEFT JOIN roles r ON r.id = u.role_id
      LEFT JOIN restaurant_profiles rp ON rp.user_id = u.id
      WHERE u.email = :email
-     LIMIT 1'
+     LIMIT 1"
 );
 $stmt->execute([':email' => $email]);
 $user = $stmt->fetch();
@@ -75,6 +78,7 @@ json_success([
         'restaurant_id' => $user['restaurant_id'] !== null ? (int) $user['restaurant_id'] : null,
         'kitchen_name' => $user['kitchen_name'],
     ],
+    'token' => $jwt,
     'csrf_token' => $csrfToken,
     'expires_at' => $expiresAt,
 ], 'Logged in successfully');

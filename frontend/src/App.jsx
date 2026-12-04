@@ -3,7 +3,9 @@ import { Route, BrowserRouter, Navigate, Routes } from 'react-router-dom'
 import { BarChart3, ClipboardList, FileText, LayoutDashboard, Users, UtensilsCrossed } from 'lucide-react'
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
+import { RestaurantNotificationProvider } from './context/RestaurantNotificationContext'
 import { ToastProvider } from './context/ToastContext'
+import { BRAND } from './config/brand'
 import SplashScreen from './components/SplashScreen'
 import DashboardLayout from './layouts/DashboardLayout'
 import MainLayout from './layouts/MainLayout'
@@ -138,11 +140,13 @@ export default function App() {
                 path="/restaurant"
                 element={
                   <ProtectedRoute allowedRoles={['restaurant']}>
-                    <DashboardLayout
-                      title="Kitchen Operations"
-                      subtitle="Accept incoming orders, manage preparation times, and issue customer invoices."
-                      navItems={RESTAURANT_NAV}
-                    />
+                    <RestaurantNotificationProvider>
+                      <DashboardLayout
+                        title={BRAND.restaurantPanelTitle}
+                        subtitle="Accept incoming orders, manage preparation times, and issue customer invoices."
+                        navItems={RESTAURANT_NAV}
+                      />
+                    </RestaurantNotificationProvider>
                   </ProtectedRoute>
                 }
               >
@@ -159,7 +163,7 @@ export default function App() {
                 element={
                   <ProtectedRoute allowedRoles={['admin']}>
                     <DashboardLayout
-                      title="Platform Administration"
+                      title={BRAND.adminPanelTitle}
                       subtitle="Centralized menu catalog, order monitoring, and revenue analytics."
                       navItems={ADMIN_NAV}
                     />

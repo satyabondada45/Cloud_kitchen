@@ -54,27 +54,29 @@ $html = <<<HTML
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Invoice {$esc($inv['invoice_number'])} - {$esc($inv['kitchen_name'])}</title>
+  <title>Invoice {$esc($inv['invoice_number'])} - SHOBA'S HOME FOOD</title>
   <style>
-    body { font-family: Georgia, serif; color: #2a211b; background: #faf6f0; margin: 0; padding: 32px; }
-    .sheet { max-width: 780px; margin: 0 auto; background: #fff; border: 1px solid #e4d8c8; padding: 36px; border-radius: 10px; }
-    .top { display: flex; justify-content: space-between; border-bottom: 2px solid #8c3b2b; padding-bottom: 18px; margin-bottom: 24px; }
-    h1 { margin: 0 0 6px; font-size: 24px; color: #8c3b2b; }
-    .muted { color: #6e5c50; font-family: system-ui, sans-serif; font-size: 13px; line-height: 1.5; }
+    body { font-family: Georgia, serif; color: #35251F; background: #FFF8ED; margin: 0; padding: 32px; }
+    .sheet { max-width: 780px; margin: 0 auto; background: #FFFFFF; border: 1px solid #E7D8C3; padding: 36px; border-radius: 10px; }
+    .top { display: flex; justify-content: space-between; border-bottom: 2px solid #641E16; padding-bottom: 18px; margin-bottom: 24px; }
+    h1 { margin: 0 0 4px; font-size: 24px; color: #641E16; letter-spacing: 0.03em; }
+    .tagline { font-style: italic; color: #B85C38; font-size: 13px; margin-bottom: 6px; }
+    .muted { color: #5E473E; font-family: system-ui, sans-serif; font-size: 13px; line-height: 1.5; }
     .grid { display: flex; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-family: system-ui, sans-serif; font-size: 14px; }
-    th { text-align: left; padding: 10px; background: #f6efe4; border-bottom: 1px solid #dccdb8; }
-    td { padding: 10px; border-bottom: 1px solid #efe6d9; }
+    th { text-align: left; padding: 10px; background: #F5E9D6; border-bottom: 1px solid #D3BC9E; }
+    td { padding: 10px; border-bottom: 1px solid #F0E4D2; }
     .totals { width: 300px; margin-left: auto; margin-top: 18px; font-family: system-ui, sans-serif; font-size: 14px; }
     .totals div { display: flex; justify-content: space-between; padding: 5px 0; }
-    .totals .grand { font-weight: 700; font-size: 17px; border-top: 2px solid #2a211b; padding-top: 8px; margin-top: 6px; color: #8c3b2b; }
+    .totals .grand { font-weight: 700; font-size: 17px; border-top: 2px solid #35251F; padding-top: 8px; margin-top: 6px; color: #641E16; }
   </style>
 </head>
 <body>
   <div class="sheet">
     <div class="top">
       <div>
-        <h1>{$esc($inv['kitchen_name'])}</h1>
+        <h1>SHOBA'S HOME FOOD</h1>
+        <div class="tagline">Homemade with Love, Served with Tradition.</div>
         <div class="muted">{$esc($inv['kitchen_address'])}<br/>Phone: {$esc($inv['kitchen_contact'])}<br/>GSTIN: {$esc($inv['kitchen_gst'] ?: 'N/A')}</div>
       </div>
       <div style="text-align:right">
@@ -101,7 +103,7 @@ $html = <<<HTML
     <div class="totals">
       <div><span>Subtotal</span><span>₹{$esc(number_format((float)$inv['subtotal'], 2))}</span></div>
       <div><span>Tax ({$esc(number_format((float)$inv['tax_rate'], 2))}%)</span><span>₹{$esc(number_format((float)$inv['tax_amount'], 2))}</span></div>
-      <div><span>Delivery Fee</span><span>₹{$esc(number_format((float)$inv['delivery_fee'], 2))}</span></div>
+      <div><span>Delivery Charges</span><span>₹{$esc(number_format((float)$inv['delivery_fee'], 2))}</span></div>
       <div><span>Discount</span><span>-₹{$esc(number_format((float)$inv['discount_amount'], 2))}</span></div>
       <div class="grand"><span>Grand Total</span><span>₹{$esc(number_format((float)$inv['grand_total'], 2))}</span></div>
     </div>

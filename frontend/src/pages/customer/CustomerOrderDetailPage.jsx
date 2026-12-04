@@ -71,7 +71,7 @@ export default function CustomerOrderDetailPage() {
         <Link to="/orders" className="btn btn-ghost btn-sm">
           <ArrowLeft size={16} /> Back to My Orders
         </Link>
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
           <Button variant="secondary" size="sm" onClick={() => loadOrder(false)}>
             <RefreshCw size={14} /> Refresh
           </Button>
@@ -91,7 +91,7 @@ export default function CustomerOrderDetailPage() {
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12, marginBottom: 16 }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <h1 style={{ fontSize: 34, margin: 0 }}>Order #{order.order_number}</h1>
+              <h1 style={{ fontSize: 'clamp(24px, 4.5vw, 34px)', margin: 0 }}>Order #{order.order_number}</h1>
               <StatusBadge status={order.status} />
               <StatusBadge status={order.payment_status} />
             </div>
@@ -99,7 +99,7 @@ export default function CustomerOrderDetailPage() {
               Kitchen: <strong>{order.kitchen_name}</strong> · Placed: {formatDateTimeDisplay(order.created_at)}
             </div>
           </div>
-          <div style={{ textAlign: 'right' }}>
+          <div style={{ textAlign: 'left' }}>
             <div style={{ fontSize: 26, fontWeight: 700, color: 'var(--brand-primary)' }}>
               {formatCurrency(order.grand_total)}
             </div>
@@ -112,7 +112,7 @@ export default function CustomerOrderDetailPage() {
         <OrderTimeline order={order} />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 20 }}>
+      <div className="grid-auto-2" style={{ gap: 20 }}>
         {/* Ordered Dishes */}
         <div className="card card-padded">
           <h2 style={{ fontSize: 24, marginBottom: 14 }}>Ordered Dishes (Price Snapshot)</h2>
@@ -155,21 +155,21 @@ export default function CustomerOrderDetailPage() {
         {/* Timestamps & Status History */}
         <div className="card card-padded">
           <h2 style={{ fontSize: 24, marginBottom: 14 }}>Delivery &amp; Status History</h2>
-          <div style={{ background: 'var(--bg-cream)', padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 13.5 }}>
+          <div className="break-anywhere" style={{ background: 'var(--bg-cream)', padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 13.5 }}>
             <strong>Deliver To:</strong> {order.customer_name} ({order.customer_phone})<br />
             <span style={{ color: 'var(--ink-secondary)' }}>{order.delivery_address}</span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {(order.status_history || []).map((h) => (
-              <div key={h.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 13, paddingBottom: 8, borderBottom: '1px solid #f2ebe1' }}>
-                <div>
+              <div key={h.id} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 6, fontSize: 13, paddingBottom: 8, borderBottom: '1px solid #f2ebe1' }}>
+                <div style={{ minWidth: 0 }}>
                   <div style={{ fontWeight: 600 }}>{h.note || h.new_status}</div>
                   <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
                     {h.new_status.replaceAll('_', ' ')} {h.changed_by_name ? `· by ${h.changed_by_name}` : ''}
                   </div>
                 </div>
-                <span style={{ color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>
+                <span style={{ color: 'var(--ink-muted)' }}>
                   {formatDateTimeDisplay(h.created_at)}
                 </span>
               </div>

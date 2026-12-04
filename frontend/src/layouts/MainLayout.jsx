@@ -13,10 +13,10 @@ export default function MainLayout() {
   const navigate = useNavigate()
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ minHeight: '100vh', width: '100%', maxWidth: '100%', display: 'flex', flexDirection: 'column' }}>
       <Header onOpenCart={() => setCartDrawerOpen(true)} />
 
-      <main style={{ flex: 1 }}>
+      <main style={{ flex: 1, minWidth: 0, width: '100%' }}>
         <Outlet />
       </main>
 
@@ -32,7 +32,7 @@ export default function MainLayout() {
         <p style={{ color: 'var(--ink-secondary)', marginTop: 0 }}>
           Please login or register to continue ordering. Creating a customer account takes less than a minute and lets you track live kitchen preparation and download invoices.
         </p>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
           <Button
             variant="secondary"
             onClick={() => {

@@ -122,12 +122,12 @@ export default function CheckoutPage() {
         Confirm your delivery details and kitchen outlet. Final totals are verified securely by our server.
       </p>
 
-      <form onSubmit={handlePlaceOrder} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 24, alignItems: 'start' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <form onSubmit={handlePlaceOrder} className="grid-auto-2" style={{ gap: 24 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
           {/* Customer Info */}
           <div className="card card-padded">
             <h2 style={{ fontSize: 24, marginBottom: 12 }}>Customer Information</h2>
-            <div style={{ fontSize: 14, color: 'var(--ink-secondary)' }}>
+            <div className="break-anywhere" style={{ fontSize: 14, color: 'var(--ink-secondary)' }}>
               <div><strong>Name:</strong> {user?.name}</div>
               <div><strong>Email:</strong> {user?.email}</div>
               <div><strong>Phone:</strong> {user?.phone}</div>
@@ -136,7 +136,7 @@ export default function CheckoutPage() {
 
           {/* Kitchen Outlet */}
           <div className="card card-padded">
-            <h2 style={{ fontSize: 24, marginBottom: 12 }}>Select Cloud Kitchen Outlet</h2>
+            <h2 style={{ fontSize: 24, marginBottom: 12 }}>Select Kitchen Location</h2>
             <select
               className="select"
               value={selectedRestaurantId}
@@ -179,7 +179,7 @@ export default function CheckoutPage() {
                       checked={selectedAddressId === String(addr.id)}
                       onChange={() => setSelectedAddressId(String(addr.id))}
                     />
-                    <div style={{ fontSize: 13.5 }}>
+                    <div className="break-anywhere" style={{ fontSize: 13.5, minWidth: 0 }}>
                       <strong>{addr.label}</strong> — {addr.recipient_name} ({addr.recipient_phone})
                       <div style={{ color: 'var(--ink-secondary)' }}>
                         {addr.address_line1}{addr.address_line2 ? `, ${addr.address_line2}` : ''}, {addr.city}, {addr.state} - {addr.postal_code}
@@ -212,7 +212,7 @@ export default function CheckoutPage() {
 
             {selectedAddressId === 'new' && (
               <div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div className="form-grid-2">
                   <div className="field-group">
                     <label className="field-label">Recipient Name</label>
                     <input
@@ -242,7 +242,7 @@ export default function CheckoutPage() {
                     onChange={(e) => setNewAddress((p) => ({ ...p, address_line1: e.target.value }))}
                   />
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div className="form-grid-2">
                   <div className="field-group">
                     <label className="field-label">Area / Locality</label>
                     <input
@@ -260,7 +260,7 @@ export default function CheckoutPage() {
                     />
                   </div>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+                <div className="form-grid-3">
                   <div className="field-group">
                     <label className="field-label">City</label>
                     <input
@@ -307,7 +307,7 @@ export default function CheckoutPage() {
           {/* Payment Method */}
           <div className="card card-padded">
             <h2 style={{ fontSize: 24, marginBottom: 12 }}>Payment Method</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 135px), 1fr))', gap: 10 }}>
               {[
                 { id: 'cod', label: 'Cash on Delivery' },
                 { id: 'upi', label: 'UPI (Pending Verify)' },

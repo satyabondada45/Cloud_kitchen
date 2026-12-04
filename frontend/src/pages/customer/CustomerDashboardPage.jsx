@@ -81,22 +81,22 @@ export default function CustomerDashboardPage() {
   return (
     <div className="container" style={{ padding: '36px 20px' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 24 }}>
-        <div>
-          <h1 style={{ fontSize: 38, marginBottom: 4 }}>Welcome, {user?.name}</h1>
-          <p style={{ margin: 0, color: 'var(--ink-secondary)' }}>Manage your profile, saved delivery addresses, and orders.</p>
+        <div style={{ minWidth: 0 }}>
+          <h1 style={{ fontSize: 'clamp(26px, 4.5vw, 38px)', marginBottom: 4 }}>Welcome, {user?.name}</h1>
+          <p style={{ margin: 0, color: 'var(--ink-secondary)' }}>Manage your Shoba&apos;s Home Food profile, saved addresses, and orders.</p>
         </div>
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
           <Link to="/menu" className="btn btn-primary">Order Food</Link>
           <Link to="/orders" className="btn btn-secondary">My Orders</Link>
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 22 }}>
+      <div className="grid-auto-2" style={{ gap: 22 }}>
         <div className="card card-padded">
           <h2 style={{ fontSize: 24, marginBottom: 14 }}>
             <User size={20} style={{ display: 'inline', marginRight: 6 }} /> Account Profile
           </h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14.5 }}>
+          <div className="break-anywhere" style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14.5 }}>
             <div><strong>Name:</strong> {user?.name}</div>
             <div><strong>Email:</strong> {user?.email}</div>
             <div><strong>Phone:</strong> {user?.phone}</div>
@@ -105,7 +105,7 @@ export default function CustomerDashboardPage() {
         </div>
 
         <div className="card card-padded">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 14 }}>
             <h2 style={{ fontSize: 24, margin: 0 }}>
               <MapPin size={20} style={{ display: 'inline', marginRight: 6 }} /> Saved Addresses
             </h2>
@@ -116,7 +116,7 @@ export default function CustomerDashboardPage() {
 
           {showForm && (
             <form onSubmit={handleSaveAddress} style={{ marginBottom: 18, padding: 14, background: 'var(--bg-cream)', borderRadius: 10 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <div className="form-grid-2">
                 <div className="field-group">
                   <label className="field-label">Label</label>
                   <input className="input" value={form.label} onChange={(e) => setForm((p) => ({ ...p, label: e.target.value }))} />
@@ -130,7 +130,7 @@ export default function CustomerDashboardPage() {
                 <label className="field-label">Address Line 1</label>
                 <input className="input" required value={form.address_line1} onChange={(e) => setForm((p) => ({ ...p, address_line1: e.target.value }))} />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <div className="form-grid-2">
                 <div className="field-group">
                   <label className="field-label">City</label>
                   <input className="input" required value={form.city} onChange={(e) => setForm((p) => ({ ...p, city: e.target.value }))} />
@@ -151,8 +151,8 @@ export default function CustomerDashboardPage() {
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {addresses.map((addr) => (
-                <div key={addr.id} style={{ padding: 12, borderRadius: 8, border: '1px solid var(--border-warm)', display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-                  <div style={{ fontSize: 13.5 }}>
+                <div key={addr.id} style={{ padding: 12, borderRadius: 8, border: '1px solid var(--border-warm)', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 10 }}>
+                  <div className="break-anywhere" style={{ fontSize: 13.5, minWidth: 0, flex: '1 1 200px' }}>
                     <strong>{addr.label}</strong> {addr.is_default && <span className="badge badge-sage">Default</span>}
                     <div style={{ color: 'var(--ink-secondary)', marginTop: 4 }}>
                       {addr.address_line1}, {addr.city}, {addr.state} - {addr.postal_code}

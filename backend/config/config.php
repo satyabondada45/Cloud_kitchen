@@ -7,7 +7,8 @@ require_once __DIR__ . '/env.php';
 
 return [
     'app_env' => env_val('APP_ENV', 'development'),
-    'app_name' => env_val('APP_NAME', 'Saffron & Hearth Cloud Kitchen'),
+    'app_name' => env_val('APP_NAME', "Shoba's Home Food"),
+    'app_tagline' => 'Homemade with Love, Served with Tradition.',
     'app_url' => env_val('APP_URL', 'http://localhost/cloud_kitchen'),
     'frontend_url' => env_val('FRONTEND_URL', 'http://localhost:5173'),
     'db' => [

@@ -4,7 +4,12 @@ require_once __DIR__ . '/../../helpers/response.php';
 require_once __DIR__ . '/../../helpers/security.php';
 
 register_api_exception_handler('Unable to load menu items.');
-require_method('GET');
+$method = require_method(['GET', 'POST']);
+
+if ($method === 'POST') {
+    require_once __DIR__ . '/../admin/menu/create.php';
+    exit;
+}
 
 $pdo = Database::getConnection();
 

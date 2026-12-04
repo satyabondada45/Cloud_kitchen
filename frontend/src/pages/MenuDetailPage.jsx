@@ -59,26 +59,26 @@ export default function MenuDetailPage() {
         <ArrowLeft size={16} /> Back to Menu
       </Link>
 
-      <div className="card card-padded" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: 28, alignItems: 'center' }}>
+      <div className="card card-padded grid-auto-2" style={{ gap: 28, alignItems: 'center' }}>
         <img
           src={item.image_path || '/uploads/menu/chicken-biryani.svg'}
           alt={item.name}
           style={{ width: '100%', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-warm)' }}
         />
 
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginBottom: 8 }}>
             <DietaryMark type={item.dietary_type} showLabel />
             <span className="badge badge-neutral">{item.category_name}</span>
             {item.is_featured && <span className="badge badge-gold">House Signature</span>}
           </div>
 
-          <h1 style={{ fontSize: 38, marginBottom: 10, lineHeight: 1.1 }}>{item.name}</h1>
+          <h1 style={{ fontSize: 'clamp(28px, 4.5vw, 38px)', marginBottom: 10, lineHeight: 1.1 }}>{item.name}</h1>
           <p style={{ color: 'var(--ink-secondary)', fontSize: 15.5, marginBottom: 18 }}>
             {item.description}
           </p>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginBottom: 22 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 18, marginBottom: 22 }}>
             <span style={{ fontSize: 28, fontWeight: 700, color: 'var(--brand-primary)' }}>
               {formatCurrency(item.price)}
             </span>

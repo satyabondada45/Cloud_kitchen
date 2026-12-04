@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Flame } from 'lucide-react'
+import { BRAND } from '../config/brand'
+import BrandLogo from './BrandLogo'
 
 export default function SplashScreen({ onComplete }) {
   const [fading, setFading] = useState(false)
@@ -14,12 +15,16 @@ export default function SplashScreen({ onComplete }) {
   }, [onComplete])
 
   return (
-    <div className={`splash-overlay ${fading ? 'fade-out' : ''}`} role="status" aria-label="Loading Saffron & Hearth Cloud Kitchen">
+    <div
+      className={`splash-overlay ${fading ? 'fade-out' : ''}`}
+      role="status"
+      aria-label={`Loading ${BRAND.name}`}
+    >
       <div className="splash-emblem">
-        <Flame size={38} strokeWidth={1.8} />
+        <BrandLogo size={82} />
       </div>
-      <h1 className="splash-title">SAFFRON &amp; HEARTH</h1>
-      <p className="splash-tagline">Freshly prepared. Delivered with care.</p>
+      <h1 className="splash-title">{BRAND.name}</h1>
+      <p className="splash-tagline">{BRAND.tagline}</p>
       <div className="splash-loader">
         <div className="splash-loader-bar" />
       </div>

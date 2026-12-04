@@ -109,7 +109,7 @@ export default function CartDrawer({ open, onClose }) {
               <span>Estimated Total</span>
               <span style={{ color: 'var(--brand-primary)' }}>{formatCurrency(pricing.grand_total)}</span>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
               <Link to="/cart" className="btn btn-secondary" onClick={onClose}>
                 View Cart
               </Link>

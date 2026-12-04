@@ -110,7 +110,7 @@ export default function AdminRevenuePage() {
       </div>
 
       {/* Charts Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 20 }}>
+      <div className="grid-auto-2" style={{ gap: 20 }}>
         <VerticalColumnChart
           title="Revenue by Day"
           data={charts.revenue_by_day || []}
