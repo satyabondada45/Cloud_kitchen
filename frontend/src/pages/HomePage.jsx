@@ -73,7 +73,7 @@ export default function HomePage() {
 
   const reviews = [
     { name: 'Ananya Deshmukh', city: 'Koramangala', quote: 'Tastes genuinely like a home-cooked Sunday feast. The Dum Biryani arrives warm, fragrant, and never overly oily.' },
-    { name: 'Karthik Rajagopal', city: 'Indiranagar', quote: 'Shoba’s Home Food has become our family go-to on busy weeknights. Every curry feels lovingly slow-simmered.' },
+    { name: 'Karthik Rajagopal', city: 'Indiranagar', quote: 'Sobha’s Home Food has become our family go-to on busy weeknights. Every curry feels lovingly slow-simmered.' },
     { name: 'Neha Kulkarni', city: 'Residency Road', quote: 'Clear preparation times, spotless packaging, and authentic flavour that reminds you of home.' },
   ]
 

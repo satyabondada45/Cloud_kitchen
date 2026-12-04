@@ -159,3 +159,49 @@ export function formatDateTimeDisplay(dateTimeStr) {
     hour12: true,
   })
 }
+
+export async function downloadInvoicePdf(orderId, orderNumber = '') {
+  const token = getAuthToken()
+  const headers = {}
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+
+  const res = await fetch(buildApiUrl(`/invoices/download.php?order_id=${encodeURIComponent(orderId)}`), {
+    method: 'GET',
+    credentials: 'include',
+    headers,
+  })
+
+  if (!res.ok) {
+    let msg = `Unable to download invoice (${res.status})`
+    try {
+      const json = await res.json()
+      if (json?.message) msg = json.message
+    } catch {
+      // keep fallback message
+    }
+    throw new Error(msg)
+  }
+
+  const blob = await res.blob()
+  const safeNum = String(orderNumber || `ORDER${orderId}`).replace(/[^A-Za-z0-9_-]/g, '')
+  let filename = `Sobhas_Home_Food_Invoice_${safeNum}.pdf`
+
+  const disp = res.headers.get('content-disposition') || ''
+  const match = disp.match(/filename="?([^"]+)"?/i)
+  if (match && match[1]) {
+    filename = match[1]
+  }
+
+  const url = window.URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => window.URL.revokeObjectURL(url), 1000)
+
+  return filename
+}

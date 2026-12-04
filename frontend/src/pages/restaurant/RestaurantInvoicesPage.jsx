@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { FileText } from 'lucide-react'
-import { apiRequest, formatCurrency } from '../../services/api'
+import { Download, FileText } from 'lucide-react'
+import { apiRequest, downloadInvoicePdf, formatCurrency } from '../../services/api'
 import { useToast } from '../../hooks/useToast'
 import Button from '../../components/Button'
 import EmptyState from '../../components/EmptyState'
@@ -60,6 +60,15 @@ export default function RestaurantInvoicesPage() {
     }
   }
 
+  const handleDownloadPdf = async (ord) => {
+    try {
+      const fname = await downloadInvoicePdf(ord.id, ord.order_number)
+      showToast(`Downloaded ${fname}`, 'success')
+    } catch (err) {
+      showToast(err.message || 'Unable to download PDF invoice', 'error')
+    }
+  }
+
   if (loading) return <LoadingSpinner label="Loading kitchen billing & invoices..." />
 
   return (
@@ -69,31 +78,40 @@ export default function RestaurantInvoicesPage() {
       ) : (
         <div className="card">
           <div className="table-wrap">
-            <table className="data-table">
+            <table className="data-table responsive-cards">
               <thead>
                 <tr>
-                  <th>Order ID</th>
-                  <th>Customer</th>
-                  <th>Order Amount</th>
-                  <th>Payment Status</th>
-                  <th>Order Status</th>
-                  <th>Order Date</th>
-                  <th>Invoice</th>
+                  <th style={{ width: '12%' }}>Order ID</th>
+                  <th style={{ width: '15%' }}>Customer</th>
+                  <th style={{ width: '12%' }}>Order Amount</th>
+                  <th style={{ width: '13%' }}>Payment Status</th>
+                  <th style={{ width: '14%' }}>Order Status</th>
+                  <th style={{ width: '14%' }}>Order Date</th>
+                  <th style={{ width: '20%' }}>Invoice</th>
                 </tr>
               </thead>
               <tbody>
                 {orders.map((ord) => (
                   <tr key={ord.id}>
-                    <td><strong>#{ord.order_number}</strong></td>
-                    <td>{ord.customer_name}</td>
-                    <td><strong>{formatCurrency(ord.grand_total)}</strong></td>
-                    <td><StatusBadge status={ord.payment_status} /></td>
-                    <td><StatusBadge status={ord.status} /></td>
-                    <td>{ord.order_date} {ord.order_time}</td>
-                    <td>
-                      <Button variant={ord.invoice_number ? 'secondary' : 'primary'} size="sm" onClick={() => handleOpenInvoice(ord.id)}>
-                        <FileText size={14} /> {ord.invoice_number || 'Generate Invoice'}
-                      </Button>
+                    <td data-label="Order ID"><strong>#{ord.order_number}</strong></td>
+                    <td data-label="Customer">{ord.customer_name}</td>
+                    <td data-label="Amount"><strong>{formatCurrency(ord.grand_total)}</strong></td>
+                    <td data-label="Payment"><StatusBadge status={ord.payment_status} /></td>
+                    <td data-label="Status"><StatusBadge status={ord.status} /></td>
+                    <td data-label="Order Date" style={{ fontSize: 12.5 }}>{ord.order_date} {ord.order_time}</td>
+                    <td data-label="Invoice">
+                      {ord.status !== 'cancelled' && ord.payment_status !== 'failed' ? (
+                        <div className="table-actions">
+                          <Button variant={ord.invoice_number ? 'secondary' : 'primary'} size="sm" className="btn-table" onClick={() => handleOpenInvoice(ord.id)}>
+                            <FileText size={13} /> {ord.invoice_number || 'View Invoice'}
+                          </Button>
+                          <Button variant="secondary" size="sm" className="btn-table" onClick={() => handleDownloadPdf(ord)} title="Download Invoice PDF" aria-label={`Download PDF for ${ord.order_number}`}>
+                            <Download size={13} /> PDF
+                          </Button>
+                        </div>
+                      ) : (
+                        <span className="badge badge-neutral">Not Eligible</span>
+                      )}
                     </td>
                   </tr>
                 ))}

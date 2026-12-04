@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { UserPlus } from 'lucide-react'
+import { BRAND } from '../config/brand'
 import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../hooks/useToast'
+import BrandLogo from '../components/BrandLogo'
 import Button from '../components/Button'
 
 export default function RegisterPage() {
@@ -56,21 +57,8 @@ export default function RegisterPage() {
     <div className="container" style={{ padding: '44px 20px', maxWidth: 520 }}>
       <div className="card card-padded">
         <div style={{ textAlign: 'center', marginBottom: 22 }}>
-          <div
-            style={{
-              width: 48,
-              height: 48,
-              borderRadius: 12,
-              background: 'var(--brand-gold-soft)',
-              color: '#8c5c17',
-              display: 'grid',
-              placeItems: 'center',
-              margin: '0 auto 12px',
-            }}
-          >
-            <UserPlus size={22} />
-          </div>
-          <h1 style={{ fontSize: 'clamp(26px, 5vw, 34px)', marginBottom: 4 }}>Join Shoba&apos;s Home Food</h1>
+          <BrandLogo size={76} style={{ margin: '0 auto 14px' }} />
+          <h1 style={{ fontSize: 'clamp(26px, 5vw, 34px)', marginBottom: 4 }}>Join {BRAND.name}</h1>
           <p style={{ margin: 0, color: 'var(--ink-secondary)', fontSize: 14 }}>
             Create your customer account to order homemade meals and track live preparation.
           </p>

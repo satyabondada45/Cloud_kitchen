@@ -28,7 +28,14 @@ if ($user['role'] === 'restaurant' && (int) $order['restaurant_id'] !== (int) $u
 }
 
 if (!$order['invoice']) {
-    json_error('Invoice has not been generated for this order yet.', 404);
+    if (!is_order_invoice_eligible($order)) {
+        json_error('Invoices are not available for cancelled or failed orders.', 409);
+    }
+    $res = generate_or_fetch_invoice($pdo, $orderId, (int) $user['id'], (string) $user['role']);
+    if (!$res || !empty($res['error'])) {
+        json_error($res['error'] ?? 'Unable to load invoice.', 409);
+    }
+    $order = $res['order'];
 }
 
 json_success([

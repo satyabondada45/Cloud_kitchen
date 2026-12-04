@@ -49,31 +49,31 @@ export default function AdminDashboardPage() {
         ))}
       </div>
 
-      <div className="grid-auto-2" style={{ gap: 22 }}>
+      <div className="dashboard-split-grid">
         <div className="card card-padded">
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 14 }}>
             <h2 style={{ fontSize: 24, margin: 0 }}>Recent Orders</h2>
             <Link to="/admin/orders" className="btn btn-secondary btn-sm">Monitor All</Link>
           </div>
           <div className="table-wrap">
-            <table className="data-table">
+            <table className="data-table responsive-cards">
               <thead>
                 <tr>
-                  <th>Order #</th>
-                  <th>Customer</th>
-                  <th>Kitchen</th>
-                  <th>Total</th>
-                  <th>Status</th>
+                  <th style={{ width: '18%' }}>Order #</th>
+                  <th style={{ width: '21%' }}>Customer</th>
+                  <th style={{ width: '27%' }}>Kitchen</th>
+                  <th style={{ width: '15%' }}>Total</th>
+                  <th style={{ width: '19%' }}>Status</th>
                 </tr>
               </thead>
               <tbody>
                 {(data?.recent_orders || []).map((ord) => (
                   <tr key={ord.id}>
-                    <td><strong>#{ord.order_number}</strong></td>
-                    <td>{ord.customer_name}</td>
-                    <td style={{ fontSize: 12.5 }}>{ord.kitchen_name}</td>
-                    <td><strong>{formatCurrency(ord.grand_total)}</strong></td>
-                    <td><StatusBadge status={ord.status} /></td>
+                    <td data-label="Order #"><strong>#{ord.order_number}</strong></td>
+                    <td data-label="Customer">{ord.customer_name}</td>
+                    <td data-label="Kitchen" style={{ fontSize: 12.5 }}>{ord.kitchen_name}</td>
+                    <td data-label="Total"><strong>{formatCurrency(ord.grand_total)}</strong></td>
+                    <td data-label="Status"><StatusBadge status={ord.status} /></td>
                   </tr>
                 ))}
               </tbody>

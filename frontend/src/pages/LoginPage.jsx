@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { Lock } from 'lucide-react'
+import { BRAND } from '../config/brand'
 import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../hooks/useToast'
 import { getDefaultRouteForRole, isPathAllowedForRole, normalizeRole } from '../utils/roles'
+import BrandLogo from '../components/BrandLogo'
 import Button from '../components/Button'
 
 export default function LoginPage() {
@@ -47,21 +48,8 @@ export default function LoginPage() {
     <div className="container" style={{ padding: '48px 20px', maxWidth: 480 }}>
       <div className="card card-padded">
         <div style={{ textAlign: 'center', marginBottom: 22 }}>
-          <div
-            style={{
-              width: 48,
-              height: 48,
-              borderRadius: 12,
-              background: 'var(--brand-primary-soft)',
-              color: 'var(--brand-primary)',
-              display: 'grid',
-              placeItems: 'center',
-              margin: '0 auto 12px',
-            }}
-          >
-            <Lock size={22} />
-          </div>
-          <h1 style={{ fontSize: 'clamp(26px, 5vw, 34px)', marginBottom: 4 }}>Welcome to Shoba&apos;s Home Food</h1>
+          <BrandLogo size={76} style={{ margin: '0 auto 14px' }} />
+          <h1 style={{ fontSize: 'clamp(26px, 5vw, 34px)', marginBottom: 4 }}>Welcome to {BRAND.name}</h1>
           <p style={{ margin: 0, color: 'var(--ink-secondary)', fontSize: 14 }}>
             Sign in to your Customer, Restaurant, or Admin account.
           </p>

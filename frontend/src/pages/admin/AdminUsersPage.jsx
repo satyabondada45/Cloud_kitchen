@@ -56,37 +56,42 @@ export default function AdminUsersPage() {
   return (
     <div className="card">
       <div className="table-wrap">
-        <table className="data-table">
+        <table className="data-table responsive-cards">
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Role</th>
-              <th>Contact</th>
-              <th>Kitchen / Orders</th>
-              <th>Status</th>
-              <th>Last Login</th>
-              <th>Action</th>
+              <th style={{ width: '15%' }}>Name</th>
+              <th style={{ width: '11%' }}>Role</th>
+              <th style={{ width: '23%' }}>Contact</th>
+              <th style={{ width: '18%' }}>Kitchen / Orders</th>
+              <th style={{ width: '11%' }}>Status</th>
+              <th style={{ width: '11%' }}>Last Login</th>
+              <th style={{ width: '11%' }}>Action</th>
             </tr>
           </thead>
           <tbody>
             {users.map((u) => (
               <tr key={u.id}>
-                <td><strong>{u.name}</strong></td>
-                <td><span className="badge badge-neutral" style={{ textTransform: 'capitalize' }}>{u.role}</span></td>
-                <td className="break-anywhere" style={{ fontSize: 13 }}>
-                  <div>{u.email}</div>
-                  <div style={{ color: 'var(--ink-muted)' }}>{u.phone}</div>
+                <td data-label="Name"><strong>{u.name}</strong></td>
+                <td data-label="Role"><span className="badge badge-neutral" style={{ textTransform: 'capitalize' }}>{u.role}</span></td>
+                <td data-label="Contact" className="break-anywhere" style={{ fontSize: 13 }}>
+                  <div>
+                    <div>{u.email}</div>
+                    <div style={{ color: 'var(--ink-muted)' }}>{u.phone}</div>
+                  </div>
                 </td>
-                <td className="break-anywhere" style={{ fontSize: 13 }}>
-                  {u.kitchen_name ? <div>{u.kitchen_name}</div> : null}
-                  <span>{u.orders_count} orders</span>
+                <td data-label="Kitchen / Orders" className="break-anywhere" style={{ fontSize: 13 }}>
+                  <div>
+                    {u.kitchen_name ? <div>{u.kitchen_name}</div> : null}
+                    <span>{u.orders_count} orders</span>
+                  </div>
                 </td>
-                <td><StatusBadge status={u.status} /></td>
-                <td style={{ fontSize: 12.5 }}>{formatDateTimeDisplay(u.last_login_at)}</td>
-                <td>
+                <td data-label="Status"><StatusBadge status={u.status} /></td>
+                <td data-label="Last Login" style={{ fontSize: 12.5 }}>{formatDateTimeDisplay(u.last_login_at)}</td>
+                <td data-label="Action">
                   {u.role !== 'admin' && (
                     <Button
                       size="sm"
+                      className="btn-table"
                       variant={u.status === 'active' ? 'danger' : 'success'}
                       onClick={() => toggleStatus(u)}
                     >

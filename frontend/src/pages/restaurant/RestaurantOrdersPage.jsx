@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { FileText, RefreshCw, Search } from 'lucide-react'
-import { apiRequest, formatCurrency, formatDateTimeDisplay } from '../../services/api'
+import { Download, FileText, RefreshCw, Search } from 'lucide-react'
+import { apiRequest, downloadInvoicePdf, formatCurrency, formatDateTimeDisplay } from '../../services/api'
 import { useToast } from '../../hooks/useToast'
 import Button from '../../components/Button'
 import EmptyState from '../../components/EmptyState'
@@ -87,6 +87,15 @@ export default function RestaurantOrdersPage() {
     }
   }
 
+  const handleDownloadPdf = async (ord) => {
+    try {
+      const fname = await downloadInvoicePdf(ord.id, ord.order_number)
+      showToast(`Downloaded ${fname}`, 'success')
+    } catch (err) {
+      showToast(err.message || 'Unable to download PDF invoice', 'error')
+    }
+  }
+
   return (
     <div>
       <div className="card card-padded" style={{ marginBottom: 20 }}>
@@ -134,43 +143,54 @@ export default function RestaurantOrdersPage() {
       ) : (
         <div className="card">
           <div className="table-wrap">
-            <table className="data-table">
+            <table className="data-table responsive-cards">
               <thead>
                 <tr>
-                  <th>Order #</th>
-                  <th>Customer</th>
-                  <th>Items</th>
-                  <th>Amount</th>
-                  <th>Prep Est.</th>
-                  <th>Status</th>
-                  <th>Booking Time</th>
-                  <th>Actions</th>
+                  <th style={{ width: '11%' }}>Order #</th>
+                  <th style={{ width: '14%' }}>Customer</th>
+                  <th style={{ width: '19%' }}>Items</th>
+                  <th style={{ width: '12%' }}>Amount</th>
+                  <th style={{ width: '9%' }}>Prep Est.</th>
+                  <th style={{ width: '12%' }}>Status</th>
+                  <th style={{ width: '11%' }}>Booking Time</th>
+                  <th style={{ width: '12%' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {orders.map((ord) => (
                   <tr key={ord.id}>
-                    <td><strong>#{ord.order_number}</strong></td>
-                    <td>
-                      <div>{ord.customer_name}</div>
-                      <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{ord.customer_phone}</div>
+                    <td data-label="Order #"><strong>#{ord.order_number}</strong></td>
+                    <td data-label="Customer">
+                      <div>
+                        <div>{ord.customer_name}</div>
+                        <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{ord.customer_phone}</div>
+                      </div>
                     </td>
-                    <td style={{ fontSize: 13 }}>
+                    <td data-label="Items" style={{ fontSize: 12.5 }}>
                       {(ord.items || []).map((i) => `${i.item_name} ×${i.quantity}`).join(', ')}
                     </td>
-                    <td>
-                      <strong>{formatCurrency(ord.grand_total)}</strong>
-                      <div style={{ marginTop: 2 }}><StatusBadge status={ord.payment_status} /></div>
+                    <td data-label="Amount">
+                      <div>
+                        <strong>{formatCurrency(ord.grand_total)}</strong>
+                        <div style={{ marginTop: 2 }}><StatusBadge status={ord.payment_status} /></div>
+                      </div>
                     </td>
-                    <td>{ord.estimated_prep_minutes ? `${ord.estimated_prep_minutes} min` : '—'}</td>
-                    <td><StatusBadge status={ord.status} /></td>
-                    <td style={{ fontSize: 13 }}>{formatDateTimeDisplay(`${ord.order_date} ${ord.order_time}`)}</td>
-                    <td>
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <Link to={`/restaurant/orders/${ord.id}`} className="btn btn-primary btn-sm">Manage</Link>
-                        <Button variant="secondary" size="sm" onClick={() => openInvoice(ord.id)}>
-                          <FileText size={14} />
-                        </Button>
+                    <td data-label="Prep Est.">{ord.estimated_prep_minutes ? `${ord.estimated_prep_minutes} min` : '—'}</td>
+                    <td data-label="Status"><StatusBadge status={ord.status} /></td>
+                    <td data-label="Booked" style={{ fontSize: 12.5 }}>{formatDateTimeDisplay(`${ord.order_date} ${ord.order_time}`)}</td>
+                    <td data-label="Actions">
+                      <div className="table-actions">
+                        <Link to={`/restaurant/orders/${ord.id}`} className="btn btn-primary btn-sm btn-table">Manage</Link>
+                        {ord.status !== 'cancelled' && ord.payment_status !== 'failed' && (
+                          <>
+                            <Button variant="secondary" size="sm" className="btn-table" onClick={() => openInvoice(ord.id)} title="View Invoice" aria-label={`View Invoice for ${ord.order_number}`}>
+                              <FileText size={13} />
+                            </Button>
+                            <Button variant="secondary" size="sm" className="btn-table" onClick={() => handleDownloadPdf(ord)} title="Download Invoice PDF" aria-label={`Download PDF for ${ord.order_number}`}>
+                              <Download size={13} />
+                            </Button>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>

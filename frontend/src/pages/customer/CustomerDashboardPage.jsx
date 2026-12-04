@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MapPin, Plus, Trash2, User } from 'lucide-react'
+import { BRAND } from '../../config/brand'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../hooks/useToast'
 import { apiRequest } from '../../services/api'
+import BrandLogo from '../../components/BrandLogo'
 import Button from '../../components/Button'
 import LoadingSpinner from '../../components/LoadingSpinner'
 
@@ -81,9 +83,12 @@ export default function CustomerDashboardPage() {
   return (
     <div className="container" style={{ padding: '36px 20px' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 24 }}>
-        <div style={{ minWidth: 0 }}>
-          <h1 style={{ fontSize: 'clamp(26px, 4.5vw, 38px)', marginBottom: 4 }}>Welcome, {user?.name}</h1>
-          <p style={{ margin: 0, color: 'var(--ink-secondary)' }}>Manage your Shoba&apos;s Home Food profile, saved addresses, and orders.</p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+          <BrandLogo size={48} />
+          <div style={{ minWidth: 0 }}>
+            <h1 style={{ fontSize: 'clamp(24px, 4.5vw, 36px)', marginBottom: 4 }}>Welcome, {user?.name}</h1>
+            <p style={{ margin: 0, color: 'var(--ink-secondary)' }}>Manage your {BRAND.name} profile, saved addresses, and orders.</p>
+          </div>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
           <Link to="/menu" className="btn btn-primary">Order Food</Link>

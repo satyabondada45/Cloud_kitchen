@@ -1,18 +1,26 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BRAND } from '../config/brand'
 import BrandLogo from './BrandLogo'
 
-export default function SplashScreen({ onComplete }) {
+export default function SplashScreen({ onComplete, durationMs = 1100, fadeMs = 400 }) {
   const [fading, setFading] = useState(false)
+  const onCompleteRef = useRef(onComplete)
 
   useEffect(() => {
-    const fadeTimer = window.setTimeout(() => setFading(true), 900)
-    const doneTimer = window.setTimeout(() => onComplete(), 1350)
+    onCompleteRef.current = onComplete
+  }, [onComplete])
+
+  useEffect(() => {
+    const fadeTimer = window.setTimeout(() => setFading(true), durationMs)
+    const doneTimer = window.setTimeout(() => {
+      onCompleteRef.current?.()
+    }, durationMs + fadeMs)
+
     return () => {
       window.clearTimeout(fadeTimer)
       window.clearTimeout(doneTimer)
     }
-  }, [onComplete])
+  }, [durationMs, fadeMs])
 
   return (
     <div
@@ -21,11 +29,11 @@ export default function SplashScreen({ onComplete }) {
       aria-label={`Loading ${BRAND.name}`}
     >
       <div className="splash-emblem">
-        <BrandLogo size={82} />
+        <BrandLogo size={168} className="splash-logo-img" />
       </div>
       <h1 className="splash-title">{BRAND.name}</h1>
       <p className="splash-tagline">{BRAND.tagline}</p>
-      <div className="splash-loader">
+      <div className="splash-loader" aria-hidden="true">
         <div className="splash-loader-bar" />
       </div>
     </div>

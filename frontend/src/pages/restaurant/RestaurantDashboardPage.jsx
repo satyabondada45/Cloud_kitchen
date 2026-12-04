@@ -332,31 +332,33 @@ export default function RestaurantDashboardPage() {
           <h3 style={{ margin: 0, fontSize: 22 }}>Centralized Menu Snapshot (Admin-Controlled)</h3>
         </div>
         <div className="table-wrap">
-          <table className="data-table">
+          <table className="data-table responsive-cards">
             <thead>
               <tr>
-                <th>Dish</th>
-                <th>Category</th>
-                <th>Current Price</th>
-                <th>Prep Time</th>
-                <th>Availability</th>
+                <th style={{ width: '34%' }}>Dish</th>
+                <th style={{ width: '22%' }}>Category</th>
+                <th style={{ width: '14%' }}>Current Price</th>
+                <th style={{ width: '14%' }}>Prep Time</th>
+                <th style={{ width: '16%' }}>Availability</th>
               </tr>
             </thead>
             <tbody>
               {centralMenu.map((item) => (
                 <tr key={item.id}>
-                  <td style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <img
-                      src={item.image_path || '/uploads/menu/chicken-biryani.svg'}
-                      alt={item.name}
-                      style={{ width: 42, height: 32, objectFit: 'cover', borderRadius: 6 }}
-                    />
-                    <strong>{item.name}</strong>
+                  <td data-label="Dish">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <img
+                        src={item.image_path || '/uploads/menu/chicken-biryani.svg'}
+                        alt={item.name}
+                        style={{ width: 42, height: 32, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }}
+                      />
+                      <strong>{item.name}</strong>
+                    </div>
                   </td>
-                  <td>{item.category_name}</td>
-                  <td><strong>{formatCurrency(item.price)}</strong></td>
-                  <td>{item.prep_time_minutes} min</td>
-                  <td>
+                  <td data-label="Category">{item.category_name}</td>
+                  <td data-label="Price"><strong>{formatCurrency(item.price)}</strong></td>
+                  <td data-label="Prep Time">{item.prep_time_minutes} min</td>
+                  <td data-label="Availability">
                     <span className={`badge ${item.is_available ? 'badge-sage' : 'badge-crimson'}`}>
                       {item.is_available ? 'Available' : 'Unavailable'}
                     </span>

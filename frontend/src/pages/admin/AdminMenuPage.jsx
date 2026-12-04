@@ -292,47 +292,50 @@ export default function AdminMenuPage({ initialMode = null }) {
       {tab === 'items' ? (
         <div className="card">
           <div className="table-wrap">
-            <table className="data-table">
+            <table className="data-table responsive-cards">
               <thead>
                 <tr>
-                  <th>Dish</th>
-                  <th>Category</th>
-                  <th>Price</th>
-                  <th>Prep Time</th>
-                  <th>Availability</th>
-                  <th>Featured</th>
-                  <th>Actions</th>
+                  <th style={{ width: '7%' }}>Image</th>
+                  <th style={{ width: '29%' }}>Dish &amp; Description</th>
+                  <th style={{ width: '13%' }}>Category</th>
+                  <th style={{ width: '10%' }}>Price</th>
+                  <th style={{ width: '9%' }}>Prep</th>
+                  <th style={{ width: '12%' }}>Availability</th>
+                  <th style={{ width: '9%' }}>Featured</th>
+                  <th style={{ width: '11%' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {items.map((item) => (
                   <tr key={item.id}>
-                    <td>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                        <img
-                          src={item.image_path || '/uploads/menu/chicken-biryani.svg'}
-                          alt={item.name}
-                          style={{ width: 56, height: 42, objectFit: 'cover', borderRadius: 6, border: '1px solid var(--border-warm)' }}
-                        />
-                        <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                            <DietaryMark type={item.dietary_type} />
-                            <strong>{item.name}</strong>
-                          </div>
-                          <div style={{ fontSize: 12, color: 'var(--ink-muted)', maxWidth: 280, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <td data-label="Image">
+                      <img
+                        src={item.image_path || '/uploads/menu/chicken-biryani.svg'}
+                        alt={item.name}
+                        className="menu-thumb"
+                      />
+                    </td>
+                    <td data-label="Dish">
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                          <DietaryMark type={item.dietary_type} />
+                          <strong>{item.name}</strong>
+                        </div>
+                        {item.description && (
+                          <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginTop: 3, lineHeight: 1.4, overflowWrap: 'break-word' }}>
                             {item.description}
                           </div>
-                        </div>
+                        )}
                       </div>
                     </td>
-                    <td>
+                    <td data-label="Category">
                       <span className="badge badge-neutral">
-                        Category: {item.category_name || 'Uncategorized'}
+                        {item.category_name || 'Uncategorized'}
                       </span>
                     </td>
-                    <td><strong>{formatCurrency(item.price)}</strong></td>
-                    <td>{item.prep_time_minutes} min</td>
-                    <td>
+                    <td data-label="Price"><strong>{formatCurrency(item.price)}</strong></td>
+                    <td data-label="Prep Time">{item.prep_time_minutes} min</td>
+                    <td data-label="Availability">
                       <button
                         type="button"
                         className={`badge ${item.is_available ? 'badge-sage' : 'badge-crimson'}`}
@@ -343,14 +346,14 @@ export default function AdminMenuPage({ initialMode = null }) {
                         {item.is_available ? 'Available' : 'Unavailable'}
                       </button>
                     </td>
-                    <td>{item.is_featured ? <span className="badge badge-gold">Featured</span> : '—'}</td>
-                    <td>
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <Button size="sm" variant="secondary" onClick={() => openEditItem(item)}>
-                          <Edit2 size={14} /> Edit
+                    <td data-label="Featured">{item.is_featured ? <span className="badge badge-gold">Featured</span> : '—'}</td>
+                    <td data-label="Actions">
+                      <div className="table-actions">
+                        <Button size="sm" variant="secondary" className="btn-table" onClick={() => openEditItem(item)}>
+                          <Edit2 size={13} /> Edit
                         </Button>
-                        <Button size="sm" variant="danger" onClick={() => handleDeleteItem(item)}>
-                          <Trash2 size={14} />
+                        <Button size="sm" variant="danger" className="btn-table" onClick={() => handleDeleteItem(item)} aria-label={`Delete ${item.name}`}>
+                          <Trash2 size={13} />
                         </Button>
                       </div>
                     </td>
@@ -363,34 +366,35 @@ export default function AdminMenuPage({ initialMode = null }) {
       ) : (
         <div className="card">
           <div className="table-wrap">
-            <table className="data-table">
+            <table className="data-table responsive-cards">
               <thead>
                 <tr>
-                  <th>Order</th>
-                  <th>Category Name</th>
-                  <th>Slug</th>
-                  <th>Active Dishes</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th style={{ width: '9%' }}>Order</th>
+                  <th style={{ width: '24%' }}>Category Name</th>
+                  <th style={{ width: '24%' }}>Slug</th>
+                  <th style={{ width: '13%' }}>Active Dishes</th>
+                  <th style={{ width: '14%' }}>Status</th>
+                  <th style={{ width: '16%' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {categories.map((cat) => (
                   <tr key={cat.id}>
-                    <td>{cat.display_order}</td>
-                    <td><strong>{cat.name}</strong></td>
-                    <td style={{ fontSize: 12.5, color: 'var(--ink-muted)' }}>{cat.slug}</td>
-                    <td>{cat.active_item_count}</td>
-                    <td>
+                    <td data-label="Order">{cat.display_order}</td>
+                    <td data-label="Category"><strong>{cat.name}</strong></td>
+                    <td data-label="Slug" className="break-anywhere" style={{ fontSize: 12.5, color: 'var(--ink-muted)' }}>{cat.slug}</td>
+                    <td data-label="Active Dishes">{cat.active_item_count}</td>
+                    <td data-label="Status">
                       <span className={`badge ${cat.is_active ? 'badge-sage' : 'badge-neutral'}`}>
                         {cat.is_active ? 'Active' : 'Disabled'}
                       </span>
                     </td>
-                    <td>
-                      <div style={{ display: 'flex', gap: 6 }}>
+                    <td data-label="Actions">
+                      <div className="table-actions">
                         <Button
                           size="sm"
                           variant="secondary"
+                          className="btn-table"
                           onClick={() => {
                             setCatForm({
                               id: cat.id,
@@ -402,10 +406,10 @@ export default function AdminMenuPage({ initialMode = null }) {
                             setCatModalOpen(true)
                           }}
                         >
-                          <Edit2 size={14} /> Edit
+                          <Edit2 size={13} /> Edit
                         </Button>
-                        <Button size="sm" variant="danger" onClick={() => handleDeleteCategory(cat)}>
-                          <Trash2 size={14} />
+                        <Button size="sm" variant="danger" className="btn-table" onClick={() => handleDeleteCategory(cat)} aria-label={`Delete ${cat.name}`}>
+                          <Trash2 size={13} />
                         </Button>
                       </div>
                     </td>

@@ -25,7 +25,14 @@ if ($user['role'] === 'restaurant' && (int) $order['restaurant_id'] !== (int) $u
     json_error('Forbidden: You cannot generate an invoice for another kitchen outlet.', 403);
 }
 
+if (!is_order_invoice_eligible($order)) {
+    json_error('Invoices cannot be generated for cancelled or failed orders.', 409);
+}
+
 $result = generate_or_fetch_invoice($pdo, $orderId, $user['id'], $user['role']);
+if (!$result || !empty($result['error'])) {
+    json_error($result['error'] ?? 'Unable to generate invoice.', 409);
+}
 
 json_success([
     'invoice' => $result['invoice'],

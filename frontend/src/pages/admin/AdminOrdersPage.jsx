@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Eye, FileText, Search } from 'lucide-react'
-import { apiRequest, formatCurrency, formatDateTimeDisplay } from '../../services/api'
+import { Download, Eye, FileText, Search } from 'lucide-react'
+import { apiRequest, downloadInvoicePdf, formatCurrency, formatDateTimeDisplay } from '../../services/api'
 import { useToast } from '../../hooks/useToast'
 import Button from '../../components/Button'
 import EmptyState from '../../components/EmptyState'
@@ -79,6 +79,15 @@ export default function AdminOrdersPage() {
     }
   }
 
+  const handleDownloadPdf = async (ord) => {
+    try {
+      const fname = await downloadInvoicePdf(ord.id, ord.order_number)
+      showToast(`Downloaded ${fname}`, 'success')
+    } catch (err) {
+      showToast(err.message || 'Unable to download PDF invoice', 'error')
+    }
+  }
+
   return (
     <div>
       <div className="card card-padded" style={{ marginBottom: 20 }}>
@@ -119,49 +128,60 @@ export default function AdminOrdersPage() {
       ) : (
         <div className="card">
           <div className="table-wrap">
-            <table className="data-table">
+            <table className="data-table responsive-cards">
               <thead>
                 <tr>
-                  <th>Order ID</th>
-                  <th>Customer</th>
-                  <th>Restaurant</th>
-                  <th>Items</th>
-                  <th>Amount</th>
-                  <th>Payment</th>
-                  <th>Status</th>
-                  <th>Booking / Est. Prep</th>
-                  <th>Actions</th>
+                  <th style={{ width: '10%' }}>Order ID</th>
+                  <th style={{ width: '13%' }}>Customer</th>
+                  <th style={{ width: '12%' }}>Restaurant</th>
+                  <th style={{ width: '16%' }}>Items</th>
+                  <th style={{ width: '9%' }}>Amount</th>
+                  <th style={{ width: '9%' }}>Payment</th>
+                  <th style={{ width: '10%' }}>Status</th>
+                  <th style={{ width: '10%' }}>Booking / Prep</th>
+                  <th style={{ width: '11%' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {orders.map((ord) => (
                   <tr key={ord.id}>
-                    <td><strong>#{ord.order_number}</strong></td>
-                    <td>
-                      <div>{ord.customer_name}</div>
-                      <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{ord.customer_phone}</div>
-                    </td>
-                    <td style={{ fontSize: 13 }}>{ord.kitchen_name}</td>
-                    <td style={{ fontSize: 12.5, maxWidth: 220 }}>
-                      {(ord.items || []).map((i) => `${i.item_name} ×${i.quantity}`).join(', ')}
-                    </td>
-                    <td><strong>{formatCurrency(ord.grand_total)}</strong></td>
-                    <td><StatusBadge status={ord.payment_status} /></td>
-                    <td><StatusBadge status={ord.status} /></td>
-                    <td style={{ fontSize: 12.5 }}>
-                      <div>{ord.order_date} {ord.order_time}</div>
-                      <div style={{ color: 'var(--ink-muted)' }}>
-                        Prep: {ord.estimated_prep_minutes ? `${ord.estimated_prep_minutes}m` : '—'}
+                    <td data-label="Order ID"><strong>#{ord.order_number}</strong></td>
+                    <td data-label="Customer">
+                      <div>
+                        <div>{ord.customer_name}</div>
+                        <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{ord.customer_phone}</div>
                       </div>
                     </td>
-                    <td>
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <Button size="sm" variant="secondary" onClick={() => openOrderDetail(ord.id)}>
-                          <Eye size={14} /> Inspect
+                    <td data-label="Restaurant" style={{ fontSize: 12.5 }}>{ord.kitchen_name}</td>
+                    <td data-label="Items" style={{ fontSize: 12.5 }}>
+                      {(ord.items || []).map((i) => `${i.item_name} ×${i.quantity}`).join(', ')}
+                    </td>
+                    <td data-label="Amount"><strong>{formatCurrency(ord.grand_total)}</strong></td>
+                    <td data-label="Payment"><StatusBadge status={ord.payment_status} /></td>
+                    <td data-label="Status"><StatusBadge status={ord.status} /></td>
+                    <td data-label="Booking / Prep" style={{ fontSize: 12 }}>
+                      <div>
+                        <div>{ord.order_date} {ord.order_time}</div>
+                        <div style={{ color: 'var(--ink-muted)' }}>
+                          Prep: {ord.estimated_prep_minutes ? `${ord.estimated_prep_minutes}m` : '—'}
+                        </div>
+                      </div>
+                    </td>
+                    <td data-label="Actions">
+                      <div className="table-actions">
+                        <Button size="sm" variant="secondary" className="btn-table" onClick={() => openOrderDetail(ord.id)}>
+                          <Eye size={13} /> Inspect
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => openInvoice(ord.id)}>
-                          <FileText size={14} />
-                        </Button>
+                        {ord.status !== 'cancelled' && ord.payment_status !== 'failed' && (
+                          <>
+                            <Button size="sm" variant="ghost" className="btn-table" onClick={() => openInvoice(ord.id)} title="View Invoice" aria-label={`View Invoice for ${ord.order_number}`}>
+                              <FileText size={13} />
+                            </Button>
+                            <Button size="sm" variant="ghost" className="btn-table" onClick={() => handleDownloadPdf(ord)} title="Download Invoice PDF" aria-label={`Download PDF for ${ord.order_number}`}>
+                              <Download size={13} />
+                            </Button>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -194,25 +214,40 @@ export default function AdminOrdersPage() {
 
             <h4 style={{ marginTop: 18, marginBottom: 8 }}>Line Items (Historical Price Snapshot)</h4>
             <div className="table-wrap">
-              <table className="data-table">
+              <table className="data-table responsive-cards">
                 <thead>
-                  <tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr>
+                  <tr>
+                    <th style={{ width: '40%' }}>Item</th>
+                    <th style={{ width: '15%' }}>Qty</th>
+                    <th style={{ width: '22%' }}>Unit Price</th>
+                    <th style={{ width: '23%' }}>Subtotal</th>
+                  </tr>
                 </thead>
                 <tbody>
                   {inspectOrder.items.map((i) => (
                     <tr key={i.id}>
-                      <td>{i.item_name}</td>
-                      <td>{i.quantity}</td>
-                      <td>{formatCurrency(i.unit_price)}</td>
-                      <td><strong>{formatCurrency(i.subtotal)}</strong></td>
+                      <td data-label="Item">{i.item_name}</td>
+                      <td data-label="Qty">{i.quantity}</td>
+                      <td data-label="Unit Price">{formatCurrency(i.unit_price)}</td>
+                      <td data-label="Subtotal"><strong>{formatCurrency(i.subtotal)}</strong></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
 
-            <div style={{ marginTop: 14, fontSize: 12.5, color: 'var(--ink-muted)' }}>
-              Created: {formatDateTimeDisplay(inspectOrder.created_at)}
+            <div style={{ marginTop: 14, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, fontSize: 12.5, color: 'var(--ink-muted)' }}>
+              <span>Created: {formatDateTimeDisplay(inspectOrder.created_at)}</span>
+              {inspectOrder.status !== 'cancelled' && inspectOrder.payment_status !== 'failed' && (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  <Button size="sm" variant="secondary" onClick={() => openInvoice(inspectOrder.id)}>
+                    <FileText size={14} /> View Invoice
+                  </Button>
+                  <Button size="sm" variant="primary" onClick={() => handleDownloadPdf(inspectOrder)}>
+                    <Download size={14} /> Download Invoice PDF
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         )}

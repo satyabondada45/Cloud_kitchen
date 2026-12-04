@@ -73,13 +73,13 @@ export default function AdminRevenuePage() {
 
       {/* Date Filter Bar & Period Summary */}
       <div className="card card-padded" style={{ marginBottom: 22 }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'flex-end', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
-            <div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'flex-end', justifyContent: 'space-between', minWidth: 0 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end', minWidth: 0, maxWidth: '100%' }}>
+            <div style={{ minWidth: 0, flex: '1 1 140px' }}>
               <label className="field-label">From Date</label>
               <input type="date" className="input" value={from} onChange={(e) => setFrom(e.target.value)} />
             </div>
-            <div>
+            <div style={{ minWidth: 0, flex: '1 1 140px' }}>
               <label className="field-label">To Date</label>
               <input type="date" className="input" value={to} onChange={(e) => setTo(e.target.value)} />
             </div>

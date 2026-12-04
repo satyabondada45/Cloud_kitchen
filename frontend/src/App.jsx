@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Route, BrowserRouter, Navigate, Routes } from 'react-router-dom'
 import { BarChart3, ClipboardList, FileText, LayoutDashboard, Users, UtensilsCrossed } from 'lucide-react'
 import { AuthProvider } from './context/AuthContext'
@@ -51,12 +51,19 @@ const RESTAURANT_NAV = [
 
 export default function App() {
   const [showSplash, setShowSplash] = useState(true)
+  const handleSplashComplete = useCallback(() => setShowSplash(false), [])
 
   return (
     <ToastProvider>
       <AuthProvider>
         <CartProvider>
-          {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
+          {showSplash && (
+            <SplashScreen
+              durationMs={1100}
+              fadeMs={400}
+              onComplete={handleSplashComplete}
+            />
+          )}
           <BrowserRouter>
             <Routes>
               {/* Public & Customer Layout */}

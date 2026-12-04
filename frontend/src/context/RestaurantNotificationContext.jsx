@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth'
 import { apiRequest } from '../services/api'
 import { playNewOrderChime, unlockNotificationAudio } from '../utils/notificationSound'
 
-const MUTE_STORAGE_KEY = 'shoba_kitchen_sound_muted'
+const MUTE_STORAGE_KEY = 'sobha_kitchen_sound_muted'
 const POLL_INTERVAL_MS = 3000
 
 export function RestaurantNotificationProvider({ children }) {

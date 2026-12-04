@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Home, LogOut, Menu as MenuIcon, X } from 'lucide-react'
 import { BRAND } from '../config/brand'
 import { useAuth } from '../hooks/useAuth'
@@ -10,7 +10,21 @@ import { RestaurantNotificationBell, RestaurantOrderPopupStack } from '../compon
 export default function DashboardLayout({ title, subtitle, navItems = [] }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const mainRef = useRef(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  useEffect(() => {
+    if (title) {
+      document.title = title
+    }
+  }, [title])
+
+  useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0
+    }
+  }, [location.pathname])
 
   const handleLogout = async () => {
     setSidebarOpen(false)
@@ -101,7 +115,7 @@ export default function DashboardLayout({ title, subtitle, navItems = [] }) {
         </div>
       </aside>
 
-      <main className="dashboard-main">
+      <main ref={mainRef} className="dashboard-main">
         <div style={{ marginBottom: 24, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <div style={{ minWidth: 0, maxWidth: '100%' }}>
             <h1 style={{ fontSize: 'clamp(24px, 4vw, 32px)', margin: 0, lineHeight: 1.15 }}>{title}</h1>

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { BRAND } from '../config/brand'
 import { useAuth } from '../hooks/useAuth'
+import BrandLogo from './BrandLogo'
 
 export default function Footer() {
   const { isAuthenticated, isAdmin, isRestaurant, isCustomer } = useAuth()
@@ -22,10 +23,15 @@ export default function Footer() {
           }}
         >
           <div style={{ minWidth: 0 }}>
-            <h3 style={{ fontSize: 25, color: '#FFF8ED', marginBottom: 8 }}>{BRAND.name}</h3>
-            <p style={{ fontSize: 13.5, color: '#DECBB5', margin: '0 0 8px', fontStyle: 'italic' }}>
-              {BRAND.tagline}
-            </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+              <BrandLogo size={46} variant="light" />
+              <div style={{ minWidth: 0 }}>
+                <h3 style={{ fontSize: 23, color: '#FFF8ED', margin: 0 }}>{BRAND.name}</h3>
+                <p style={{ fontSize: 12.5, color: '#DECBB5', margin: '2px 0 0', fontStyle: 'italic' }}>
+                  {BRAND.tagline}
+                </p>
+              </div>
+            </div>
             <p style={{ fontSize: 13.5, color: '#D3BFA8', margin: 0 }}>
               Authentic homemade meals crafted with traditional family recipes, fresh ingredients, and the warmth of home cooking.
             </p>

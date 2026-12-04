@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Search } from 'lucide-react'
+import { BRAND } from '../config/brand'
 import { apiRequest } from '../services/api'
 import EmptyState from '../components/EmptyState'
 import LoadingSpinner from '../components/LoadingSpinner'
@@ -61,7 +62,7 @@ export default function MenuPage() {
       <div style={{ marginBottom: 26 }}>
         <h1 style={{ fontSize: 'clamp(28px, 4.5vw, 40px)', marginBottom: 6 }}>Our Homemade Menu</h1>
         <p style={{ margin: 0, color: 'var(--ink-secondary)' }}>
-          Freshly prepared traditional dishes from Shoba&apos;s Home Food, updated live from our kitchen.
+          Freshly prepared traditional dishes from {BRAND.name}, updated live from our kitchen.
         </p>
       </div>
 

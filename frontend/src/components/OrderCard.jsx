@@ -1,11 +1,30 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { FileText } from 'lucide-react'
-import { formatCurrency, formatDateTimeDisplay } from '../services/api'
+import { Download, FileText } from 'lucide-react'
+import { useToast } from '../hooks/useToast'
+import { downloadInvoicePdf, formatCurrency, formatDateTimeDisplay } from '../services/api'
 import Button from './Button'
 import OrderTimeline from './OrderTimeline'
 import StatusBadge from './StatusBadge'
 
 export default function OrderCard({ order, detailPathPrefix = '/orders', onOpenInvoice = null, showTimeline = true }) {
+  const { showToast } = useToast()
+  const [downloadingPdf, setDownloadingPdf] = useState(false)
+
+  const invoiceEligible = order.status !== 'cancelled' && order.payment_status !== 'failed'
+
+  const handleDownloadPdf = async () => {
+    setDownloadingPdf(true)
+    try {
+      const fname = await downloadInvoicePdf(order.id, order.order_number)
+      showToast(`Downloaded ${fname}`, 'success')
+    } catch (err) {
+      showToast(err.message || 'Unable to download PDF invoice', 'error')
+    } finally {
+      setDownloadingPdf(false)
+    }
+  }
+
   return (
     <div className="card card-padded" style={{ marginBottom: 16 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12, paddingBottom: 14, borderBottom: '1px solid #f0e8dc' }}>
@@ -48,9 +67,14 @@ export default function OrderCard({ order, detailPathPrefix = '/orders', onOpenI
       {showTimeline && <OrderTimeline order={order} />}
 
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 10, marginTop: 14 }}>
-        {order.invoice_number && onOpenInvoice && (
+        {invoiceEligible && onOpenInvoice && (
           <Button variant="secondary" size="sm" onClick={() => onOpenInvoice(order.id)}>
-            <FileText size={14} /> View Invoice ({order.invoice_number})
+            <FileText size={14} /> View Invoice
+          </Button>
+        )}
+        {invoiceEligible && (
+          <Button variant="secondary" size="sm" loading={downloadingPdf} onClick={handleDownloadPdf}>
+            <Download size={14} /> Download Invoice PDF
           </Button>
         )}
         <Link to={`${detailPathPrefix}/${order.id}`} className="btn btn-primary btn-sm">

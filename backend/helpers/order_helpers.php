@@ -154,6 +154,13 @@ function fetch_order_detail(PDO $pdo, int $orderId): ?array
     return $order;
 }
 
+function is_order_invoice_eligible(array $order): bool
+{
+    $status = strtolower(trim((string) ($order['status'] ?? '')));
+    $paymentStatus = strtolower(trim((string) ($order['payment_status'] ?? '')));
+    return $status !== 'cancelled' && $paymentStatus !== 'failed';
+}
+
 function generate_or_fetch_invoice(PDO $pdo, int $orderId, int $actorUserId, string $actorRole): ?array
 {
     $order = fetch_order_detail($pdo, $orderId);
@@ -179,6 +186,10 @@ function generate_or_fetch_invoice(PDO $pdo, int $orderId, int $actorUserId, str
         ];
     }
 
+    if (!is_order_invoice_eligible($order)) {
+        return ['error' => 'Invoices are not available for cancelled or failed orders.'];
+    }
+
     $kitchenAddrParts = array_filter([
         $order['kitchen_address_line1'],
         $order['kitchen_address_line2'],
@@ -201,26 +212,40 @@ function generate_or_fetch_invoice(PDO $pdo, int $orderId, int $actorUserId, str
         )'
     );
 
-    $insert->execute([
-        ':invoice_number' => $invoiceNumber,
-        ':order_id' => $orderId,
-        ':kitchen_name' => $order['kitchen_name'],
-        ':kitchen_address' => $kitchenAddress,
-        ':kitchen_contact' => $order['kitchen_phone'],
-        ':kitchen_gst' => $order['kitchen_gst'],
-        ':customer_name' => $order['customer_name'],
-        ':customer_phone' => $order['customer_phone'],
-        ':delivery_address' => $order['delivery_address'],
-        ':subtotal' => $order['subtotal'],
-        ':tax_rate' => $order['tax_rate'],
-        ':tax_amount' => $order['tax_amount'],
-        ':delivery_fee' => $order['delivery_fee'],
-        ':discount_amount' => $order['discount_amount'],
-        ':grand_total' => $order['grand_total'],
-        ':payment_status' => $order['payment_status'],
-        ':order_status' => $order['status'],
-        ':generated_by' => $actorUserId,
-    ]);
+    try {
+        $insert->execute([
+            ':invoice_number' => $invoiceNumber,
+            ':order_id' => $orderId,
+            ':kitchen_name' => $order['kitchen_name'],
+            ':kitchen_address' => $kitchenAddress,
+            ':kitchen_contact' => $order['kitchen_phone'],
+            ':kitchen_gst' => $order['kitchen_gst'],
+            ':customer_name' => $order['customer_name'],
+            ':customer_phone' => $order['customer_phone'],
+            ':delivery_address' => $order['delivery_address'],
+            ':subtotal' => $order['subtotal'],
+            ':tax_rate' => $order['tax_rate'],
+            ':tax_amount' => $order['tax_amount'],
+            ':delivery_fee' => $order['delivery_fee'],
+            ':discount_amount' => $order['discount_amount'],
+            ':grand_total' => $order['grand_total'],
+            ':payment_status' => $order['payment_status'],
+            ':order_status' => $order['status'],
+            ':generated_by' => $actorUserId,
+        ]);
+    } catch (PDOException $e) {
+        if ((string) $e->getCode() === '23000') {
+            $existingOrder = fetch_order_detail($pdo, $orderId);
+            if ($existingOrder && $existingOrder['invoice']) {
+                return [
+                    'invoice' => $existingOrder['invoice'],
+                    'order' => $existingOrder,
+                    'created_now' => false,
+                ];
+            }
+        }
+        throw $e;
+    }
 
     $invoiceId = (int) $pdo->lastInsertId();
     record_audit_log($pdo, $actorUserId, $actorRole, 'invoice.generated', 'invoice', $invoiceId, null, [

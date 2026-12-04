@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, FileText, RefreshCw } from 'lucide-react'
-import { apiRequest, formatCurrency, formatDateTimeDisplay } from '../../services/api'
+import { ArrowLeft, Download, FileText, RefreshCw } from 'lucide-react'
+import { useToast } from '../../hooks/useToast'
+import { apiRequest, downloadInvoicePdf, formatCurrency, formatDateTimeDisplay } from '../../services/api'
 import Button from '../../components/Button'
 import InvoiceModal from '../../components/InvoiceModal'
 import LoadingSpinner from '../../components/LoadingSpinner'
@@ -10,10 +11,12 @@ import StatusBadge from '../../components/StatusBadge'
 
 export default function CustomerOrderDetailPage() {
   const { id } = useParams()
+  const { showToast } = useToast()
   const [order, setOrder] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [invoiceOpen, setInvoiceOpen] = useState(false)
+  const [invoiceModal, setInvoiceModal] = useState({ open: false, invoice: null, order: null })
+  const [downloadingPdf, setDownloadingPdf] = useState(false)
 
   const loadOrder = useCallback(async (silent = false) => {
     if (!silent) setLoading(true)
@@ -65,6 +68,30 @@ export default function CustomerOrderDetailPage() {
     )
   }
 
+  const handleViewInvoice = async () => {
+    try {
+      const res = await apiRequest(`/invoices/order.php?order_id=${order.id}`)
+      setOrder(res.data.order)
+      setInvoiceModal({ open: true, invoice: res.data.invoice, order: res.data.order })
+    } catch (err) {
+      showToast(err.message || 'Unable to load invoice', 'error')
+    }
+  }
+
+  const handleDownloadPdf = async () => {
+    setDownloadingPdf(true)
+    try {
+      const fname = await downloadInvoicePdf(order.id, order.order_number)
+      showToast(`Downloaded ${fname}`, 'success')
+    } catch (err) {
+      showToast(err.message || 'Unable to download PDF invoice', 'error')
+    } finally {
+      setDownloadingPdf(false)
+    }
+  }
+
+  const invoiceEligible = order.status !== 'cancelled' && order.payment_status !== 'failed'
+
   return (
     <div className="container" style={{ padding: '36px 20px' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 20 }}>
@@ -75,14 +102,15 @@ export default function CustomerOrderDetailPage() {
           <Button variant="secondary" size="sm" onClick={() => loadOrder(false)}>
             <RefreshCw size={14} /> Refresh
           </Button>
-          {order.invoice ? (
-            <Button variant="primary" size="sm" onClick={() => setInvoiceOpen(true)}>
-              <FileText size={14} /> View Invoice ({order.invoice.invoice_number})
-            </Button>
-          ) : (
-            <span style={{ fontSize: 13, color: 'var(--ink-muted)', alignSelf: 'center' }}>
-              Invoice available once issued by kitchen
-            </span>
+          {invoiceEligible && (
+            <>
+              <Button variant="secondary" size="sm" onClick={handleViewInvoice}>
+                <FileText size={14} /> View Invoice
+              </Button>
+              <Button variant="primary" size="sm" loading={downloadingPdf} onClick={handleDownloadPdf}>
+                <Download size={14} /> Download Invoice PDF
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -178,14 +206,12 @@ export default function CustomerOrderDetailPage() {
         </div>
       </div>
 
-      {order.invoice && (
-        <InvoiceModal
-          open={invoiceOpen}
-          onClose={() => setInvoiceOpen(false)}
-          invoice={order.invoice}
-          order={order}
-        />
-      )}
+      <InvoiceModal
+        open={invoiceModal.open}
+        onClose={() => setInvoiceModal({ open: false, invoice: null, order: null })}
+        invoice={invoiceModal.invoice}
+        order={invoiceModal.order}
+      />
     </div>
   )
 }

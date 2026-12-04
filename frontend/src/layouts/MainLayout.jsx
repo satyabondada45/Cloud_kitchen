@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
+import { BRAND } from '../config/brand'
 import { useCart } from '../hooks/useCart'
 import Button from '../components/Button'
 import CartDrawer from '../components/CartDrawer'
@@ -11,6 +12,10 @@ export default function MainLayout() {
   const { authPromptOpen, setAuthPromptOpen } = useCart()
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false)
   const navigate = useNavigate()
+
+  useEffect(() => {
+    document.title = BRAND.name
+  }, [])
 
   return (
     <div style={{ minHeight: '100vh', width: '100%', maxWidth: '100%', display: 'flex', flexDirection: 'column' }}>

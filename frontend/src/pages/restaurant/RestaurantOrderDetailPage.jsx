@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, FileText } from 'lucide-react'
-import { apiRequest, formatCurrency, formatDateTimeDisplay } from '../../services/api'
+import { ArrowLeft, CheckCircle2, Download, FileText } from 'lucide-react'
+import { apiRequest, downloadInvoicePdf, formatCurrency, formatDateTimeDisplay } from '../../services/api'
 import { useToast } from '../../hooks/useToast'
 import Button from '../../components/Button'
 import InvoiceModal from '../../components/InvoiceModal'
@@ -67,8 +67,20 @@ export default function RestaurantOrderDetailPage() {
     }
   }
 
+  const handleDownloadPdf = async () => {
+    if (!order) return
+    try {
+      const fname = await downloadInvoicePdf(order.id, order.order_number)
+      showToast(`Downloaded ${fname}`, 'success')
+    } catch (err) {
+      showToast(err.message || 'Unable to download PDF invoice', 'error')
+    }
+  }
+
   if (loading) return <LoadingSpinner label="Loading order ticket..." />
   if (!order) return <div className="card card-padded">Order not found.</div>
+
+  const invoiceEligible = order.status !== 'cancelled' && order.payment_status !== 'failed'
 
   return (
     <div>
@@ -82,9 +94,16 @@ export default function RestaurantOrderDetailPage() {
               <CheckCircle2 size={15} /> Confirm Payment Paid
             </Button>
           )}
-          <Button variant="primary" size="sm" onClick={handleInvoice}>
-            <FileText size={15} /> {order.invoice ? `View Invoice (${order.invoice.invoice_number})` : 'Generate Invoice'}
-          </Button>
+          {invoiceEligible && (
+            <>
+              <Button variant="secondary" size="sm" onClick={handleInvoice}>
+                <FileText size={15} /> View Invoice
+              </Button>
+              <Button variant="primary" size="sm" onClick={handleDownloadPdf}>
+                <Download size={15} /> Download Invoice PDF
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
